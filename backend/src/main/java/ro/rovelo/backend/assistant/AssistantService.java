@@ -271,17 +271,17 @@ public class AssistantService {
         return List.of();
     }
 
-    private static double dist(Coord c, Place p) {
+    static double dist(Coord c, Place p) {
         return PlannerService.distance(c.latitude(), c.longitude(), p.getLat(), p.getLon());
     }
 
-    private static double[] box(Coord c, int meters) {
+    static double[] box(Coord c, int meters) {
         double dLat = meters / 111_320.0;
         double dLon = meters / (111_320.0 * Math.cos(Math.toRadians(c.latitude())));
         return new double[] {c.latitude() - dLat, c.latitude() + dLat, c.longitude() - dLon, c.longitude() + dLon};
     }
 
-    private static PlannedStop toStop(Place p) {
+    static PlannedStop toStop(Place p) {
         PoiKind kind = PoiKind.valueOf(p.getKind().toUpperCase(Locale.ROOT));
         return new PlannedStop(p.getId(), p.getName(), p.getKind(), new Coord(p.getLat(), p.getLon()), kind.visitMinutes);
     }

@@ -282,6 +282,7 @@ const es: Translations = {
       'Ponte al otro lado de la calle y encuadra toda la fachada. Con luz de día funciona mejor.',
     failTitle: 'No lo hemos reconocido',
     failText: 'Inténtalo de nuevo un poco más lejos, con toda la fachada.',
+    errorTitle: 'Rovi no pudo revisar la foto',
   },
   saved: {
     title: 'Guardado',

@@ -288,6 +288,7 @@ const ro: RoTranslations = {
       'Stai pe partea cealaltă a străzii și prinde toată fațada în cadru. Merge cel mai bine pe lumină de zi.',
     failTitle: 'Nu am recunoscut clădirea',
     failText: 'Mai încearcă, de puțin mai departe, cu toată fațada în cadru.',
+    errorTitle: 'Rovi n-a putut verifica poza',
   },
   saved: {
     title: 'Salvate',

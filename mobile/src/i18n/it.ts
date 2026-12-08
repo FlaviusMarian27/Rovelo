@@ -285,6 +285,7 @@ const it: Translations = {
       "Mettiti dall'altra parte della strada e inquadra tutta la facciata. Con la luce del giorno funziona meglio.",
     failTitle: 'Non riconosciuto',
     failText: 'Riprova un po’ più lontano, con tutta la facciata.',
+    errorTitle: 'Rovi non è riuscito a controllare la foto',
   },
   saved: {
     title: 'Salvati',

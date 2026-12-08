@@ -285,6 +285,7 @@ const fr: Translations = {
       'Place-toi de l’autre côté de la rue et cadre toute la façade. La lumière du jour donne les meilleurs résultats.',
     failTitle: 'Bâtiment non reconnu',
     failText: 'Réessaie un peu plus loin, avec toute la façade.',
+    errorTitle: "Rovi n'a pas pu vérifier la photo",
   },
   saved: {
     title: 'Favoris',

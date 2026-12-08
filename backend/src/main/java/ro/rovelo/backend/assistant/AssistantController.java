@@ -15,6 +15,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import ro.rovelo.backend.assistant.AssistantDtos.ChatRequest;
 import ro.rovelo.backend.assistant.AssistantDtos.ChatResponse;
+import ro.rovelo.backend.assistant.AssistantDtos.RecognizeRequest;
+import ro.rovelo.backend.assistant.AssistantDtos.RecognizeResponse;
 import ro.rovelo.backend.assistant.AssistantDtos.ReplanRequest;
 import ro.rovelo.backend.assistant.AssistantDtos.ReplanResponse;
 import ro.rovelo.backend.assistant.AssistantDtos.StoryRequest;
@@ -24,6 +26,7 @@ import ro.rovelo.backend.assistant.AssistantDtos.StoryResponse;
  * POST /api/assistant/chat — vorbești cu Rovi (merge și pentru guest).
  *   { messages: [{role, text}], city: {name, coord}, location?: coord, lang: "ro" }
  *   → { reply, route?: {stops, totalMinutes}, places?: [...] }
+ * POST /api/assistant/recognize — ce clădire e în poză (RecognizeService).
  * POST /api/assistant/replan — Rovi alege ce opriri scoatem când ești în urmă (ReplanService).
  * POST /api/assistant/story — povestea unui loc (Place story), vezi StoryService.
  * Limită simplă: câteva mesaje pe minut de pe același IP, ca să nu consumăm cota gratuită a modelului.
@@ -38,12 +41,15 @@ public class AssistantController {
     private final AssistantService assistant;
     private final StoryService stories;
     private final ReplanService replans;
+    private final RecognizeService recognizer;
     private final Map<String, Window> usage = new ConcurrentHashMap<>();
 
-    public AssistantController(AssistantService assistant, StoryService stories, ReplanService replans) {
+    public AssistantController(AssistantService assistant, StoryService stories, ReplanService replans,
+            RecognizeService recognizer) {
         this.assistant = assistant;
         this.stories = stories;
         this.replans = replans;
+        this.recognizer = recognizer;
     }
 
     @PostMapping("/api/assistant/chat")
@@ -66,6 +72,13 @@ public class AssistantController {
     public ReplanResponse replan(@Valid @RequestBody ReplanRequest req, HttpServletRequest http) {
         limit(http);
         return replans.replan(req);
+    }
+
+    /** POST /api/assistant/recognize { image (base64 JPEG), location?, city, lang } → { place } sau 404 */
+    @PostMapping("/api/assistant/recognize")
+    public RecognizeResponse recognize(@Valid @RequestBody RecognizeRequest req, HttpServletRequest http) {
+        limit(http);
+        return recognizer.recognize(req);
     }
 
     private void limit(HttpServletRequest http) {

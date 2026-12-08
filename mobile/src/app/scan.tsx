@@ -1,5 +1,6 @@
 // Scan a building: camera pe tot ecranul (modal, fără taburi), cadru punctat, declanșator.
-// Poza merge la "agent" (recognizeLandmark, mock deocamdată) → Place story.
+// Poza (+ locația) merge la Rovi (recognizeLandmark), care alege clădirea dintre locurile din
+// jur → Place story, unde poți cere și povestea.
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -12,8 +13,11 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { fonts, fontSize, radius, spacing } from '@/constants/theme';
+import { useCity } from '@/context/city';
+import { useSession } from '@/context/session';
 import { makeStyles, useTheme } from '@/context/theme';
 import { recognizeLandmark } from '@/services/agent';
+import { ApiError } from '@/services/api';
 
 export default function ScanScreen() {
   const { colors } = useTheme();
@@ -23,29 +27,41 @@ export default function ScanScreen() {
   const camera = useRef<CameraView>(null);
   const [flash, setFlash] = useState(false);
   const [analyzing, setAnalyzing] = useState<string | null>(null); // uri-ul pozei analizate
+  const { user, token } = useSession();
+  const { city } = useCity();
 
-  async function analyze(uri: string) {
+  async function analyze(uri: string, base64?: string | null) {
+    if (!base64) return;
     setAnalyzing(uri);
     try {
-      const place = await recognizeLandmark(uri);
+      const place = await recognizeLandmark(base64, {
+        city,
+        token: user?.isGuest ? null : token,
+      });
       // Închidem camera, apoi deschidem povestea în tab-ul Route, peste ecranul de unde ai venit
       // (ex. navigarea) → Back din poveste te întoarce acolo.
       router.back();
       router.push({ pathname: '/route/place/[id]', params: { id: place.id, photo: uri } });
-    } catch {
+    } catch (e) {
       setAnalyzing(null);
-      Alert.alert(t('scan.failTitle'), t('scan.failText'));
+      if (e instanceof ApiError && e.status !== 404) Alert.alert(t('scan.errorTitle'), e.message);
+      else Alert.alert(t('scan.failTitle'), t('scan.failText'));
     }
   }
 
   async function takePhoto() {
-    const photo = await camera.current?.takePictureAsync({ quality: 0.6 });
-    if (photo?.uri) analyze(photo.uri);
+    // calitate mică: ajunge ca modelul să vadă clădirea și urcă repede pe server
+    const photo = await camera.current?.takePictureAsync({ quality: 0.35, base64: true });
+    if (photo?.uri) analyze(photo.uri, photo.base64);
   }
 
   async function pickFromGallery() {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 });
-    if (!res.canceled && res.assets[0]) analyze(res.assets[0].uri);
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.35,
+      base64: true,
+    });
+    if (!res.canceled && res.assets[0]) analyze(res.assets[0].uri, res.assets[0].base64);
   }
 
   const showTips = () => Alert.alert(t('scan.tips'), t('scan.tipsText'));

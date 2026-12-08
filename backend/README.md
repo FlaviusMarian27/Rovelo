@@ -57,6 +57,7 @@ Modelul poate folosi două unelte pe datele noastre: `search_places` (tabela `pl
 | POST   | `/api/assistant/chat` | –      | `{messages:[{role,text}], city:{name,coord}, location?, lang}` → `{reply, route?, places?}` (Rovi) |
 | POST   | `/api/assistant/story` | –      | `{id, lang, city?}` → `{story, tip?, source: wikipedia\|ai}` (povestea unui loc, după Wikipedia când există) |
 | POST   | `/api/assistant/replan` | –     | `{lateMin, stops:[{id,name,kind,visitMinutes,savesMinutes}], interests, lang}` → `{remove:[id], reason}` (Rovi alege ce scoatem când întârzii) |
+| POST   | `/api/assistant/recognize` | –   | `{image (JPEG base64), location?, city:{name,coord}, lang}` → `{place}` sau 404 (Scan: ce clădire e în poză, dintre locurile din jur) |
 | GET    | `/api/explore`        | –      | `?lat&lon&radius&kinds=cafe,bar` sau `?lat&lon&q=catedrala` → locuri din `places` |
 | GET    | `/api/routes`         | Bearer | rutele salvate, cele mai noi primele           |
 | POST   | `/api/routes`         | Bearer | body = ruta (JSON) → `{id, savedAt, route}`    |

@@ -284,6 +284,7 @@ const de: Translations = {
       'Stell dich auf die andere Straßenseite und nimm die ganze Fassade ins Bild. Tageslicht funktioniert am besten.',
     failTitle: 'Nicht erkannt',
     failText: 'Versuche es noch einmal etwas weiter weg, mit der ganzen Fassade.',
+    errorTitle: 'Rovi konnte das Foto nicht prüfen',
   },
   saved: {
     title: 'Gespeichert',

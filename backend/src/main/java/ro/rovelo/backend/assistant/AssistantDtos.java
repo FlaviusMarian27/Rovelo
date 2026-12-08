@@ -66,4 +66,14 @@ public final class AssistantDtos {
 
     /** remove: id-urile alese (din cele primite), reason: o propoziție pentru utilizator. */
     public record ReplanResponse(List<String> remove, String reason) {}
+
+    /** POST /api/assistant/recognize: poza (JPEG în base64, fără prefix) + unde ești. */
+    public record RecognizeRequest(
+            @NotBlank @Size(max = 8_000_000) String image,
+            @Valid Coord location,
+            @NotNull @Valid City city,
+            @Pattern(regexp = "[a-z]{2}") String lang) {}
+
+    /** Locul recunoscut, din `places` (deci are și poveste). */
+    public record RecognizeResponse(PlannedStop place) {}
 }

@@ -53,7 +53,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/health", "/api/auth/**", "/error").permitAll()
                         // generarea de rute, drumul pe jos și Explore merg și pentru guest
-                        .requestMatchers(HttpMethod.POST, "/api/routes/generate", "/api/routes/walk", "/api/assistant/chat", "/api/assistant/story", "/api/assistant/replan").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/routes/generate", "/api/routes/walk",
+                                "/api/assistant/chat", "/api/assistant/story",
+                                "/api/assistant/replan", "/api/assistant/recognize").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/explore").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));

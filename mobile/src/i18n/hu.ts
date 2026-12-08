@@ -286,6 +286,7 @@ const hu: Translations = {
       'Állj az utca túloldalára, és vedd keretbe az egész homlokzatot. Nappali fényben működik a legjobban.',
     failTitle: 'Nem sikerült felismerni',
     failText: 'Próbáld újra kicsit távolabbról, az egész homlokzattal.',
+    errorTitle: 'Rovi nem tudta ellenőrizni a fotót',
   },
   saved: {
     title: 'Mentett',

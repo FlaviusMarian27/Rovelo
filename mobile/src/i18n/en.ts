@@ -273,6 +273,7 @@ const en = {
     tipsText: 'Stand across the street and fit the whole façade in the frame. Daylight works best.',
     failTitle: "Couldn't recognize it",
     failText: 'Try again a bit further back, with the whole façade.',
+    errorTitle: "Rovi couldn't check the photo",
   },
   saved: {
     title: 'Saved',

@@ -1,14 +1,16 @@
 // "Agentul AI" pe telefon:
 //   replanRoute → Rovi alege ce opriri scoatem (POST /api/assistant/replan), cu algoritmul local
 //                 ca rezervă (fără internet / server / cheie AI);
-//   recognizeLandmark → încă mock (POST /landmarks/recognize mai târziu).
-import i18n from '@/i18n';
-import { places } from '@/data/mock';
-import { api } from '@/services/api';
-import type { Route, Stop } from '@/types';
-import { buildRoute, estimateLeg } from '@/utils/geo';
+//   recognizeLandmark → Rovi se uită la poză și alege clădirea dintre locurile de lângă tine
+//                       (POST /api/assistant/recognize).
+import * as Location from 'expo-location';
 
-const thinking = (ms = 1200) => new Promise((r) => setTimeout(r, ms));
+import i18n from '@/i18n';
+import { api } from '@/services/api';
+import { rememberPlaces } from '@/services/place-cache';
+import { toStop, type PlannedStop } from '@/services/planner-api';
+import type { City, Coord, Route, Stop } from '@/types';
+import { buildRoute, estimateLeg } from '@/utils/geo';
 
 export type ReplanResult = {
   route: Route;
@@ -114,8 +116,39 @@ function replanLocally(route: Route, currentIndex: number, lateMin: number): Rep
   return result(route, stops, removed, saved);
 }
 
-/** Recunoaște clădirea din poză. Mock: întoarce Catedrala (ca în Figma). */
-export async function recognizeLandmark(_photoUri: string): Promise<Stop> {
-  await thinking(1500);
-  return places.catedrala;
+// Unde ești când faci poza (cerem voie, scanarea are nevoie de locație ca să știe ce e în jur).
+async function hereNow(): Promise<Coord | null> {
+  try {
+    let { granted } = await Location.getForegroundPermissionsAsync();
+    if (!granted) ({ granted } = await Location.requestForegroundPermissionsAsync());
+    if (!granted) return null;
+    const pos =
+      (await Location.getLastKnownPositionAsync({ maxAge: 2 * 60_000, requiredAccuracy: 100 })) ??
+      (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+    return { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+  } catch {
+    return null;
+  }
+}
+
+/** Recunoaște clădirea din poză (JPEG în base64). Aruncă ApiError 404 dacă nu o recunoaște. */
+export async function recognizeLandmark(
+  base64: string,
+  ctx: { city: City; token?: string | null },
+): Promise<Stop> {
+  const location = await hereNow();
+  const res = await api<{ place: PlannedStop }>('/api/assistant/recognize', {
+    method: 'POST',
+    token: ctx.token,
+    timeoutMs: 45_000, // poza urcă pe server, apoi la model
+    body: {
+      image: base64,
+      location,
+      city: { name: ctx.city.name, coord: ctx.city.coord },
+      lang: i18n.language,
+    },
+  });
+  const place = toStop(res.place);
+  rememberPlaces([place]); // ca Place story să-l găsească după id
+  return place;
 }
