@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import {
+  Bell,
   ChevronRight,
   Languages,
   LogOut,
@@ -9,18 +10,27 @@ import {
   Trash2,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { NudgeSheet } from '@/components/nudge-sheet';
 import { OptionSheet } from '@/components/option-sheet';
 import { Button } from '@/components/ui/button';
 import { fonts, fontSize, radius, spacing } from '@/constants/theme';
+import { useCity } from '@/context/city';
+import { useRoute } from '@/context/route';
 import { useSession } from '@/context/session';
 import { makeStyles, useTheme } from '@/context/theme';
 import { useTransition } from '@/context/transition';
 import { LANGUAGES, setLanguage, type LanguageCode } from '@/i18n';
+import {
+  formatNudgeTime,
+  getNudgeTime,
+  setNudgeTime,
+  type NudgeTime,
+} from '@/services/daily-nudge';
 import type { ThemePreference } from '@/types';
 import { fullName, initials } from '@/utils/user';
 
@@ -32,8 +42,24 @@ export default function ProfileScreen() {
   const { user, signOut: endSession, deleteAccount } = useSession();
   const { preference, setPreference } = useTheme();
   const { exit } = useTransition();
-  const [sheet, setSheet] = useState<'language' | 'theme' | null>(null);
+  const [sheet, setSheet] = useState<'language' | 'theme' | 'nudge' | null>(null);
+  const { city } = useCity();
+  const { savedRoutes } = useRoute();
+  const [nudge, setNudge] = useState<NudgeTime | null>(null);
+  useEffect(() => {
+    getNudgeTime().then(setNudge);
+  }, []);
   if (!user) return null;
+
+  const saveNudge = async (time: NudgeTime | null) => {
+    const ok = await setNudgeTime(time, {
+      name: user.isGuest ? undefined : user.firstName,
+      city: city.name,
+      savedRoutes: savedRoutes.length,
+    });
+    if (ok) setNudge(time);
+    else Alert.alert(t('profile.nudgeDenied'), t('profile.nudgeDeniedText'));
+  };
 
   const chooseTheme = async (p: ThemePreference) => {
     const ok = await setPreference(p);
@@ -84,6 +110,12 @@ export default function ProfileScreen() {
             label={t('profile.theme')}
             value={t(`profile.theme_${preference}`)}
             onPress={() => setSheet('theme')}
+          />
+          <Row
+            icon={Bell}
+            label={t('profile.nudge')}
+            value={nudge === null ? t('profile.nudgeOff') : formatNudgeTime(nudge)}
+            onPress={() => setSheet('nudge')}
             last
           />
         </View>
@@ -132,6 +164,12 @@ export default function ProfileScreen() {
         options={THEMES.map((p) => ({ value: p, label: t(`profile.theme_${p}`) }))}
         selected={preference}
         onSelect={chooseTheme}
+      />
+      <NudgeSheet
+        visible={sheet === 'nudge'}
+        onClose={() => setSheet(null)}
+        current={nudge}
+        onSave={saveNudge}
       />
     </SafeAreaView>
   );

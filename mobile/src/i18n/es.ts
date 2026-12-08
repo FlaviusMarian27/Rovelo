@@ -371,6 +371,60 @@ const es: Translations = {
     switchText: 'Tu paseo actual se detendrá.',
     open: 'Abrir ruta',
   },
+  nudge: {
+    on: {
+      title: '¡Listo, hasta mañana!',
+      body: 'Rovi te escribirá cada día a las {{time}} con una idea de paseo.',
+    },
+    channel: 'Sugerencia del día',
+    idle: {
+      title: 'Rovi te echa de menos',
+      titleNamed: '{{name}}, Rovi te echa de menos',
+      body: 'Han pasado {{days}} días desde tu último paseo. Sal 20 minutos por {{city}}, te sentará bien.',
+    },
+    weekend: {
+      title: '¡Es fin de semana!',
+      body: '¿Qué tal un paseo más largo por {{city}}? Rovi te prepara la ruta en segundos.',
+    },
+    saved: {
+      title: 'Tus rutas te esperan',
+      body: 'Has guardado algunos paseos. Hoy es un buen día para uno de ellos.',
+    },
+    general: {
+      m1: {
+        title: '¿Un descanso de la pantalla?',
+        body: 'Sal a caminar 20 minutos. Tus piernas y tu cabeza te lo agradecerán.',
+      },
+      m2: {
+        title: 'La ciudad te espera',
+        body: '{{city}} tiene rincones que aún no has visto. Rovi conoce algunos.',
+      },
+      m3: {
+        title: 'Pasos pequeños, buen día',
+        body: 'Un paseo corto hoy hace más de lo que crees. ¡Sal a la calle!',
+      },
+      m4: {
+        title: 'Rovi tiene una idea',
+        body: 'Pregúntale a Rovi qué hay interesante cerca de ti y ponte en marcha.',
+      },
+      m5: {
+        title: 'Hora de moverse',
+        body: '¿Unos miles de pasos hoy? Un paseo por {{city}} es la forma más bonita de darlos.',
+      },
+      m6: {
+        title: 'Aire fresco',
+        body: 'Guarda el móvil en el bolsillo y mira los edificios. Rovi te contará sus historias.',
+      },
+      m7: {
+        title: 'Descubre algo nuevo',
+        body: 'Elige en Explorar un lugar que aún no hayas visitado y ve caminando.',
+      },
+      m8: {
+        title: 'Café y un paseo',
+        body: 'Un café en un sitio nuevo y 30 minutos a pie. ¿Te apetece?',
+      },
+    },
+  },
   profile: {
     title: 'Perfil',
     guestSub: 'Explorando como invitado',
@@ -398,6 +452,18 @@ const es: Translations = {
     bioPlaceholder: 'Unas palabras sobre ti y cómo te gusta pasear',
     optional: 'opcional',
     saveChanges: 'Guardar cambios',
+    nudge: 'Sugerencia del día',
+    nudgeTitle: '¿Cuándo te escribe Rovi?',
+    nudgeOff: 'Desactivada',
+    nudgeDenied: 'Las notificaciones están desactivadas',
+    nudgeDeniedText: 'Permite que Rovelo envíe notificaciones en los ajustes del teléfono.',
+    nudgeHint: 'Una idea de paseo al día, como notificación.',
+    nudgeSave: 'Guardar',
+    nudgeHourUp: 'Hora +1',
+    nudgeHourDown: 'Hora −1',
+    nudgeMinuteUp: 'Minutos +5',
+    nudgeMinuteDown: 'Minutos −5',
+    nudgePreset: { morning: 'Mañana', noon: 'Mediodía', evening: 'Tarde' },
   },
 };
 

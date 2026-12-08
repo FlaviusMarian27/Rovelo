@@ -359,6 +359,57 @@ const en = {
     switchText: 'Your current walk will stop.',
     open: 'Open route',
   },
+  nudge: {
+    on: {
+      title: 'Done, talk tomorrow!',
+      body: 'Rovi will write to you every day at {{time}} with a walk idea.',
+    },
+    channel: 'Daily suggestion',
+    idle: {
+      title: 'Rovi misses you',
+      titleNamed: '{{name}}, Rovi misses you',
+      body: "It's been {{days}} days since your last walk. Get out for 20 minutes in {{city}}, it'll do you good.",
+    },
+    weekend: {
+      title: "It's the weekend!",
+      body: 'How about a longer walk through {{city}}? Rovi can plan it in seconds.',
+    },
+    saved: {
+      title: 'Your routes are waiting',
+      body: "You've saved a few walks. Today is a good day for one of them.",
+    },
+    general: {
+      m1: {
+        title: 'A break from the screen?',
+        body: 'Go for a 20-minute walk. Your legs and your mind will thank you.',
+      },
+      m2: {
+        title: 'The city is waiting',
+        body: "{{city}} has corners you haven't seen yet. Rovi knows a few.",
+      },
+      m3: {
+        title: 'Small steps, good day',
+        body: "A short walk today does more than you think. Let's go outside!",
+      },
+      m4: { title: 'Rovi has an idea', body: "Ask Rovi what's interesting near you and set off." },
+      m5: {
+        title: 'Time to move',
+        body: 'A few thousand steps today? A walk through {{city}} is the nicest way to get them.',
+      },
+      m6: {
+        title: 'Fresh air',
+        body: 'Keep your phone in your pocket and look at the buildings. Rovi will tell you their stories.',
+      },
+      m7: {
+        title: 'Discover something new',
+        body: "Pick a place in Explore you haven't visited yet and walk there.",
+      },
+      m8: {
+        title: 'Coffee and a walk',
+        body: 'A coffee at a new spot and 30 minutes on foot. Sounds good?',
+      },
+    },
+  },
   profile: {
     title: 'Profile',
     guestSub: 'Exploring as a guest',
@@ -386,6 +437,18 @@ const en = {
     bioPlaceholder: 'A few words about you and how you like to walk',
     optional: 'optional',
     saveChanges: 'Save changes',
+    nudge: 'Daily suggestion',
+    nudgeTitle: 'When should Rovi write to you?',
+    nudgeOff: 'Off',
+    nudgeDenied: 'Notifications are off',
+    nudgeDeniedText: 'Allow Rovelo to send notifications in your phone settings.',
+    nudgeHint: 'One walk idea a day, as a notification.',
+    nudgeSave: 'Save',
+    nudgeHourUp: 'Hour +1',
+    nudgeHourDown: 'Hour −1',
+    nudgeMinuteUp: 'Minutes +5',
+    nudgeMinuteDown: 'Minutes −5',
+    nudgePreset: { morning: 'Morning', noon: 'Noon', evening: 'Evening' },
   },
 };
 

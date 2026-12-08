@@ -371,6 +371,60 @@ const hu: Translations = {
     switchText: 'A jelenlegi séta leáll.',
     open: 'Útvonal megnyitása',
   },
+  nudge: {
+    on: {
+      title: 'Kész, holnap jelentkezünk!',
+      body: 'Rovi minden nap {{time}}-kor ír neked egy sétaötlettel.',
+    },
+    channel: 'Napi javaslat',
+    idle: {
+      title: 'Rovi hiányol',
+      titleNamed: '{{name}}, Rovi hiányol',
+      body: '{{days}} napja voltál utoljára sétálni. Menj ki 20 percre {{city}} utcáira, jót fog tenni.',
+    },
+    weekend: {
+      title: 'Hétvége van!',
+      body: 'Mit szólnál egy hosszabb sétához {{city}} városában? Rovi pár másodperc alatt megtervezi.',
+    },
+    saved: {
+      title: 'Az útvonalaid várnak',
+      body: 'Elmentettél néhány sétát. Ma jó nap van az egyikhez.',
+    },
+    general: {
+      m1: {
+        title: 'Egy kis szünet a képernyőtől?',
+        body: 'Sétálj 20 percet. A lábad és a fejed is hálás lesz.',
+      },
+      m2: {
+        title: 'A város vár',
+        body: '{{city}} olyan zugokat rejt, amelyeket még nem láttál. Rovi ismer néhányat.',
+      },
+      m3: {
+        title: 'Kis lépések, jó nap',
+        body: 'Egy rövid séta ma többet ér, mint gondolnád. Irány a szabad levegő!',
+      },
+      m4: {
+        title: 'Rovinak van egy ötlete',
+        body: 'Kérdezd meg Rovit, mi érdekes van a közeledben, és indulj.',
+      },
+      m5: {
+        title: 'Ideje mozogni',
+        body: 'Pár ezer lépés ma? Egy séta {{city}} városában a legszebb módja.',
+      },
+      m6: {
+        title: 'Friss levegő',
+        body: 'Tedd zsebre a telefont, és nézd az épületeket. Rovi elmeséli a történetüket.',
+      },
+      m7: {
+        title: 'Fedezz fel valami újat',
+        body: 'Válassz a Felfedezésben egy helyet, ahol még nem jártál, és sétálj el oda.',
+      },
+      m8: {
+        title: 'Kávé és egy séta',
+        body: 'Egy kávé egy új helyen és 30 perc gyaloglás. Jól hangzik?',
+      },
+    },
+  },
   profile: {
     title: 'Profil',
     guestSub: 'Vendégként böngészel',
@@ -398,6 +452,18 @@ const hu: Translations = {
     bioPlaceholder: 'Pár szó rólad, és arról, hogyan szeretsz sétálni',
     optional: 'nem kötelező',
     saveChanges: 'Változások mentése',
+    nudge: 'Napi javaslat',
+    nudgeTitle: 'Mikor írjon neked Rovi?',
+    nudgeOff: 'Kikapcsolva',
+    nudgeDenied: 'Az értesítések ki vannak kapcsolva',
+    nudgeDeniedText: 'Engedélyezd a telefon beállításaiban, hogy a Rovelo értesítéseket küldjön.',
+    nudgeHint: 'Napi egy sétaötlet értesítésként.',
+    nudgeSave: 'Mentés',
+    nudgeHourUp: 'Óra +1',
+    nudgeHourDown: 'Óra −1',
+    nudgeMinuteUp: 'Perc +5',
+    nudgeMinuteDown: 'Perc −5',
+    nudgePreset: { morning: 'Reggel', noon: 'Délben', evening: 'Este' },
   },
 };
 

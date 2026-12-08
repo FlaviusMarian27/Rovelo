@@ -377,6 +377,60 @@ const ro: RoTranslations = {
     switchText: 'Plimbarea curentă se va opri.',
     open: 'Deschide traseul',
   },
+  nudge: {
+    on: {
+      title: 'Gata, ne auzim mâine!',
+      body: 'Rovi îți scrie în fiecare zi la {{time}} cu o idee de plimbare.',
+    },
+    channel: 'Sugestia zilei',
+    idle: {
+      title: 'Rovi îți duce dorul',
+      titleNamed: '{{name}}, Rovi îți duce dorul',
+      body: 'Au trecut {{days}} zile de la ultima plimbare. Ieși 20 de minute prin {{city}}, o să-ți facă bine.',
+    },
+    weekend: {
+      title: 'E weekend!',
+      body: 'Ce zici de o plimbare mai lungă prin {{city}}? Rovi îți face traseul în câteva secunde.',
+    },
+    saved: {
+      title: 'Ai trasee care te așteaptă',
+      body: 'Ai salvat câteva plimbări. Azi e o zi bună pentru una dintre ele.',
+    },
+    general: {
+      m1: {
+        title: 'O pauză de la ecran?',
+        body: 'Ieși 20 de minute la plimbare. Picioarele și capul îți vor mulțumi.',
+      },
+      m2: {
+        title: 'Orașul te așteaptă',
+        body: '{{city}} are colțuri pe care încă nu le-ai văzut. Rovi știe câteva.',
+      },
+      m3: {
+        title: 'Pași mici, zi bună',
+        body: 'O plimbare scurtă azi face mai mult decât crezi. Hai afară!',
+      },
+      m4: {
+        title: 'Rovi are o idee',
+        body: 'Întreabă-l pe Rovi ce e interesant lângă tine și pornește la drum.',
+      },
+      m5: {
+        title: 'Timp de mișcare',
+        body: 'Câteva mii de pași azi? O plimbare prin {{city}} e cel mai frumos mod să-i faci.',
+      },
+      m6: {
+        title: 'Aer proaspăt',
+        body: 'Lasă telefonul în buzunar și uită-te la clădiri. Rovi îți spune poveștile lor.',
+      },
+      m7: {
+        title: 'Descoperă ceva nou',
+        body: 'Alege un loc din Explorează pe care nu l-ai vizitat și mergi până acolo.',
+      },
+      m8: {
+        title: 'Cafea și o plimbare',
+        body: 'O cafea la o terasă nouă și 30 de minute de mers. Sună bine?',
+      },
+    },
+  },
   profile: {
     title: 'Profil',
     guestSub: 'Explorezi ca vizitator',
@@ -404,6 +458,18 @@ const ro: RoTranslations = {
     bioPlaceholder: 'Câteva cuvinte despre tine și cum îți place să te plimbi',
     optional: 'opțional',
     saveChanges: 'Salvează modificările',
+    nudge: 'Sugestia zilei',
+    nudgeTitle: 'Când să-ți scrie Rovi?',
+    nudgeOff: 'Oprită',
+    nudgeDenied: 'Notificările sunt oprite',
+    nudgeDeniedText: 'Dă-i voie lui Rovelo să trimită notificări din setările telefonului.',
+    nudgeHint: 'O idee de plimbare pe zi, ca notificare.',
+    nudgeSave: 'Salvează',
+    nudgeHourUp: 'Ora +1',
+    nudgeHourDown: 'Ora −1',
+    nudgeMinuteUp: 'Minute +5',
+    nudgeMinuteDown: 'Minute −5',
+    nudgePreset: { morning: 'Dimineața', noon: 'La prânz', evening: 'Seara' },
   },
 };
 

@@ -372,6 +372,60 @@ const fr: Translations = {
     switchText: 'Ta balade en cours va s’arrêter.',
     open: 'Ouvrir le parcours',
   },
+  nudge: {
+    on: {
+      title: "C'est fait, à demain !",
+      body: "Rovi t'écrira chaque jour à {{time}} avec une idée de balade.",
+    },
+    channel: 'Suggestion du jour',
+    idle: {
+      title: 'Rovi pense à toi',
+      titleNamed: '{{name}}, Rovi pense à toi',
+      body: 'Ta dernière balade date de {{days}} jours. Sors 20 minutes dans {{city}}, ça te fera du bien.',
+    },
+    weekend: {
+      title: "C'est le week-end !",
+      body: "Et si tu faisais une plus longue balade dans {{city}} ? Rovi prépare l'itinéraire en quelques secondes.",
+    },
+    saved: {
+      title: "Tes itinéraires t'attendent",
+      body: "Tu as enregistré quelques balades. Aujourd'hui est un bon jour pour l'une d'elles.",
+    },
+    general: {
+      m1: {
+        title: "Une pause loin de l'écran ?",
+        body: 'Va marcher 20 minutes. Tes jambes et ta tête te remercieront.',
+      },
+      m2: {
+        title: "La ville t'attend",
+        body: "{{city}} a des recoins que tu n'as pas encore vus. Rovi en connaît quelques-uns.",
+      },
+      m3: {
+        title: 'Petits pas, belle journée',
+        body: "Une courte balade aujourd'hui fait plus de bien que tu ne le crois. Dehors !",
+      },
+      m4: {
+        title: 'Rovi a une idée',
+        body: "Demande à Rovi ce qu'il y a d'intéressant près de toi et pars.",
+      },
+      m5: {
+        title: "L'heure de bouger",
+        body: "Quelques milliers de pas aujourd'hui ? Une balade dans {{city}}, c'est la plus belle façon de les faire.",
+      },
+      m6: {
+        title: "De l'air frais",
+        body: 'Garde ton téléphone en poche et regarde les bâtiments. Rovi te racontera leur histoire.',
+      },
+      m7: {
+        title: 'Découvre quelque chose',
+        body: "Choisis dans Explorer un lieu que tu n'as pas encore visité et vas-y à pied.",
+      },
+      m8: {
+        title: 'Un café et une balade',
+        body: 'Un café dans un nouvel endroit et 30 minutes de marche. Ça te dit ?',
+      },
+    },
+  },
   profile: {
     title: 'Profil',
     guestSub: 'Exploration en invité',
@@ -399,6 +453,18 @@ const fr: Translations = {
     bioPlaceholder: 'Quelques mots sur toi et ta façon de te balader',
     optional: 'facultatif',
     saveChanges: 'Enregistrer les modifications',
+    nudge: 'Suggestion du jour',
+    nudgeTitle: "Quand Rovi doit-il t'écrire ?",
+    nudgeOff: 'Désactivée',
+    nudgeDenied: 'Notifications désactivées',
+    nudgeDeniedText: 'Autorise Rovelo à envoyer des notifications dans les réglages du téléphone.',
+    nudgeHint: 'Une idée de balade par jour, en notification.',
+    nudgeSave: 'Enregistrer',
+    nudgeHourUp: 'Heure +1',
+    nudgeHourDown: 'Heure −1',
+    nudgeMinuteUp: 'Minutes +5',
+    nudgeMinuteDown: 'Minutes −5',
+    nudgePreset: { morning: 'Matin', noon: 'Midi', evening: 'Soir' },
   },
 };
 

@@ -23,6 +23,7 @@ import {
   type PlaceSnapshot,
 } from '@/services/places-api';
 import { planRoute, toStop } from '@/services/planner-api';
+import { rememberWalk } from '@/services/daily-nudge';
 import { fetchWalk } from '@/services/walk-api';
 import {
   deleteSavedRoute,
@@ -351,6 +352,7 @@ export function RouteProvider({ children }: PropsWithChildren) {
   // Pornește (sau continuă) mersul pe ruta activă.
   function beginWalk() {
     if (!activeRoute) return;
+    rememberWalk(); // pentru sugestia zilei („n-ai mai ieșit de X zile”)
     setWalk((w) => (w && w.routeId === activeRoute.id ? w : newWalk(activeRoute.id)));
   }
 

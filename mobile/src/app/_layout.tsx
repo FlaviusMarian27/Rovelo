@@ -15,6 +15,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import '@/i18n'; // traducerile, înainte de orice ecran
 import { AnimatedSplash } from '@/components/animated-splash';
+import { NudgeScheduler } from '@/components/nudge-scheduler';
 import { lightColors } from '@/constants/theme';
 import { CityProvider } from '@/context/city';
 import { RouteProvider } from '@/context/route';
@@ -87,6 +88,7 @@ function RootStack() {
   // key = user → la Log out / alt cont, traseul activ se resetează.
   return (
     <RouteProvider key={user?.id ?? 'signed-out'}>
+      <NudgeScheduler />
       <Stack
         screenOptions={{
           headerShown: false,
