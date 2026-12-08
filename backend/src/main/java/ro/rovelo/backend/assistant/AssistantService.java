@@ -249,11 +249,16 @@ public class AssistantService {
     private static List<PlannedStop> mentioned(List<PlannedStop> found, String reply) {
         if (found.isEmpty()) return found;
         String text = PlannerService.normalize(reply);
-        List<PlannedStop> named = found.stream()
+        // OSM are uneori același loc de două ori (clădirea și zona din jur): un singur buton pe nume
+        var seen = new java.util.HashSet<String>();
+        List<PlannedStop> unique = found.stream()
+                .filter(p -> seen.add(PlannerService.normalize(p.name())))
+                .toList();
+        List<PlannedStop> named = unique.stream()
                 .filter(p -> text.contains(PlannerService.normalize(p.name())))
                 .limit(4)
                 .toList();
-        return named.isEmpty() ? found.stream().limit(4).toList() : named;
+        return named.isEmpty() ? unique.stream().limit(4).toList() : named;
     }
 
     private static List<String> strings(Object value) {
