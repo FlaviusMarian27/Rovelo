@@ -29,6 +29,13 @@ rovelo:
     urls: >-
       http://localhost:5000/route/v1/foot,
       https://routing.openstreetmap.de/routed-foot/route/v1/foot
+  # Modelul AI pentru Rovi, prin API "compatibil OpenAI". Implicit Gemini (Google AI Studio);
+  # cheia vine din backend/.env (AI_API_KEY) și nu pleacă niciodată spre aplicație.
+  ai:
+    base-url: ${AI_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
+    api-key: ${AI_API_KEY:}
+    # listă de rezervă: dacă primul model e ocupat, îl încercăm pe următorul
+    model: ${AI_MODEL:gemini-flash-latest,gemini-3.5-flash,gemini-2.5-flash,gemini-flash-lite-latest}
   jwt:
     secret: ${JWT_SECRET}
     # cât e valabil un token după login (după aceea trebuie login din nou)
