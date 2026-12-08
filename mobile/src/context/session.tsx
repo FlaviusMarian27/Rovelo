@@ -3,11 +3,27 @@
 // signIn / signUp doar verifică la server și întorc user-ul + token-ul; sesiunea pornește
 // abia la startSession. Așa ecranul poate rula întâi animația de intrare și schimbă
 // user-ul când ecranul e acoperit.
-// La pornirea aplicației, dacă există un token salvat, îl verificăm cu GET /api/me.
-import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
+// La pornire, dacă există un token salvat: intri direct cu copia contului de pe telefon și
+// verificăm token-ul cu GET /api/me în fundal. 401 → delogare; serverul nu răspunde → rămâi
+// logat (connected = false) și reîncercăm când revii în aplicație.
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type PropsWithChildren,
+} from 'react';
+import { AppState } from 'react-native';
 
 import { api, ApiError } from '@/services/api';
-import { clearToken, getToken, setToken } from '@/services/token-storage';
+import {
+  clearToken,
+  getCachedUser,
+  getToken,
+  setCachedUser,
+  setToken,
+} from '@/services/token-storage';
 import type { ProfileInput, ThemePreference, User } from '@/types';
 import i18n from '@/i18n';
 
@@ -30,6 +46,8 @@ type Session = {
   ready: boolean;
   /** JWT-ul pentru cererile spre backend; null pentru Guest / delogat. */
   token: string | null;
+  /** false când ești logat, dar serverul n-a răspuns încă (pornire fără rețea / server oprit). */
+  connected: boolean;
   signIn: (email: string, password: string) => Promise<Result>;
   signUp: (firstName: string, lastName: string, email: string, password: string) => Promise<Result>;
   startSession: (user: User, token?: string) => void;
@@ -54,24 +72,70 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setTokenState] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [connected, setConnected] = useState(true);
+  const checking = useRef(false);
+
+  /** Verifică token-ul la server. true = ok, false = invalid (delogat), null = serverul nu răspunde. */
+  async function verify(saved: string): Promise<boolean | null> {
+    if (checking.current) return null;
+    checking.current = true;
+    try {
+      const me = await api<ServerUser>('/api/me', { token: saved, timeoutMs: 6000 });
+      setUser(toUser(me));
+      setCachedUser(me);
+      setConnected(true);
+      return true;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        // token expirat / cont șters
+        await clearToken();
+        setTokenState(null);
+        setUser(null);
+        setConnected(true);
+        return false;
+      }
+      setConnected(false);
+      return null;
+    } finally {
+      checking.current = false;
+    }
+  }
 
   // Restaurăm sesiunea din token-ul salvat.
   useEffect(() => {
     (async () => {
       const saved = await getToken();
       if (saved) {
-        try {
-          const me = await api<ServerUser>('/api/me', { token: saved });
-          setUser(toUser(me));
+        const cached = await getCachedUser<ServerUser>();
+        if (cached) {
+          // intri imediat; verificarea merge în fundal
+          setUser(toUser(cached));
           setTokenState(saved);
-        } catch (e) {
-          // token expirat / cont șters → îl uităm; fără rețea → rămâi delogat, dar păstrăm token-ul
-          if (e instanceof ApiError && e.status === 401) await clearToken();
+          setReady(true);
+          verify(saved);
+          return;
         }
+        // prima pornire fără copie: așteptăm serverul (fără el nu avem ce arăta)
+        setTokenState(saved);
+        if ((await verify(saved)) !== true) setTokenState(null);
       }
       setReady(true);
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Serverul n-a răspuns: reîncercăm când revii în aplicație și, cât ești în ea, din minut în minut.
+  useEffect(() => {
+    if (connected || !token || !user || user.isGuest) return;
+    const retry = () => verify(token);
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && retry());
+    const timer = setInterval(retry, 60_000);
+    return () => {
+      sub.remove();
+      clearInterval(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connected, token, user?.id]);
 
   async function signIn(email: string, password: string): Promise<Result> {
     try {
@@ -112,6 +176,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
       setTokenState(t);
       setToken(t);
     }
+    if (!u.isGuest) setCachedUser(u);
+    setConnected(true);
     setUser(u);
   }
 
@@ -132,6 +198,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   function signOut() {
     clearToken();
     setTokenState(null);
+    setConnected(true);
     setUser(null);
   }
 
@@ -152,6 +219,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       });
       const updated = toUser(me);
       setUser(updated);
+      setCachedUser(me);
       return { ok: true, user: updated };
     } catch (e) {
       return fail(e);
@@ -174,6 +242,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       });
       const updated = toUser(me);
       setUser(updated);
+      setCachedUser(me);
       return { ok: true, user: updated };
     } catch (e) {
       return fail(e);
@@ -197,6 +266,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
         user,
         ready,
         token,
+        connected,
         signIn,
         signUp,
         startSession,

@@ -151,7 +151,7 @@ export function RouteProvider({ children }: PropsWithChildren) {
   const serverIds = useRef<Record<string, string>>({});
   const isSaved = (id: string) => savedRoutes.some((r) => routeBaseId(r.id) === routeBaseId(id));
 
-  const { user, token } = useSession();
+  const { user, token, connected } = useSession();
   const online = !!token && !!user && !user.isGuest;
 
   async function reloadSaved() {
@@ -172,11 +172,12 @@ export function RouteProvider({ children }: PropsWithChildren) {
     }
   }
 
-  // La login (provider-ul se recreează pentru fiecare user) încărcăm rutele de pe server.
+  // La login (provider-ul se recreează pentru fiecare user) încărcăm rutele de pe server,
+  // și din nou când serverul răspunde iar (ai pornit aplicația fără el).
   useEffect(() => {
-    reloadSaved();
+    if (connected) reloadSaved();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [online]);
+  }, [online, connected]);
 
   // Salvare / ștergere: actualizăm imediat lista, apoi serverul; la eroare revenim.
   async function toggleSavedRoute(route: Route) {
