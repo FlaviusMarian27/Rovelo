@@ -1,6 +1,6 @@
 // Place story: poza (cea făcută de tine, dacă vii din Scan), povestea locului,
 // "Add to route" și "Save". Stă în tab-ul Route, deci Back te duce de unde ai venit.
-// Locurile din rutele generate (OpenStreetMap) n-au încă poveste; o va scrie agentul AI.
+// Locurile din OpenStreetMap n-au poveste scrisă de noi: „Spune-mi povestea” o cere lui Rovi.
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
@@ -16,17 +16,31 @@ import {
   Sun,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { Mascot } from '@/components/assistant/mascot';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { fonts, fontSize, radius, spacing } from '@/constants/theme';
+import { useCity } from '@/context/city';
 import { useRoute } from '@/context/route';
+import { useSession } from '@/context/session';
 import { makeStyles, useTheme } from '@/context/theme';
 import { findPlace, placeStories } from '@/data/mock';
 import { cachedPlace } from '@/services/place-cache';
+import { cachedStory, canTellStory, tellStory } from '@/services/story-api';
+import type { PlaceStory } from '@/types';
 
 export default function PlaceScreen() {
   const { colors } = useTheme();
@@ -40,7 +54,12 @@ export default function PlaceScreen() {
     activeRoute?.stops.find((s) => s.id === id) ??
     savedSnapshot ??
     cachedPlace(id);
-  const story = placeStories[id] ?? savedSnapshot?.story;
+  const { user, token } = useSession();
+  const { city } = useCity();
+  const [aiStory, setAiStory] = useState<PlaceStory | undefined>(() => cachedStory(id));
+  const [writing, setWriting] = useState(false);
+  const [storyError, setStoryError] = useState<string | null>(null);
+  const story = placeStories[id] ?? savedSnapshot?.story ?? aiStory;
 
   if (!place) {
     return (
@@ -58,6 +77,24 @@ export default function PlaceScreen() {
   const inRoute = !!activeRoute?.stops.some((s) => s.id === place.id);
   const saved = isPlaceSaved(place.id);
 
+  async function onTellStory() {
+    if (writing) return;
+    setWriting(true);
+    setStoryError(null);
+    try {
+      setAiStory(
+        await tellStory(place!, {
+          city: city.name,
+          token: user?.isGuest ? null : token,
+        }),
+      );
+    } catch (e) {
+      setStoryError(e instanceof Error && e.message ? e.message : t('place.storyFailed'));
+    } finally {
+      setWriting(false);
+    }
+  }
+
   function onAdd() {
     // fără rută activă, locul ăsta începe una nouă
     addStop(place!);
@@ -66,7 +103,7 @@ export default function PlaceScreen() {
   const onShare = () =>
     Share.share({
       message: story
-        ? `${place.name} (${story.area})\n\n${story.story}\n\n— via Rovelo`
+        ? `${place.name}${story.area ? ` (${story.area})` : ''}\n\n${story.story}\n\n— via Rovelo`
         : `${place.name}\n\n— via Rovelo`,
     });
 
@@ -98,18 +135,56 @@ export default function PlaceScreen() {
           <Text style={styles.title}>{place.name}</Text>
           {story ? (
             <>
-              <View style={styles.areaRow}>
-                <MapPin size={16} color={colors.textSecondary} strokeWidth={1.75} />
-                <Text style={styles.area}>{story.area}</Text>
-              </View>
+              {!!story.area && (
+                <View style={styles.areaRow}>
+                  <MapPin size={16} color={colors.textSecondary} strokeWidth={1.75} />
+                  <Text style={styles.area}>{story.area}</Text>
+                </View>
+              )}
 
               <Text style={styles.story}>{story.story}</Text>
 
-              <View style={styles.tipRow}>
-                <Sun size={18} color={colors.textSecondary} strokeWidth={1.75} />
-                <Text style={styles.tip}>{story.tip}</Text>
-              </View>
+              {!!story.tip && (
+                <View style={styles.tipRow}>
+                  <Sun size={18} color={colors.textSecondary} strokeWidth={1.75} />
+                  <Text style={styles.tip}>{story.tip}</Text>
+                </View>
+              )}
+
+              {!!story.source && (
+                <View style={styles.sourceRow}>
+                  <Mascot size={22} />
+                  <Text style={styles.source}>
+                    {story.source === 'wikipedia'
+                      ? t('place.byRoviWiki')
+                      : t('place.byRoviNoSource')}
+                  </Text>
+                </View>
+              )}
             </>
+          ) : canTellStory(place.id) ? (
+            <View style={styles.tellCard}>
+              <Mascot size={44} thinking={writing} />
+              <View style={styles.tellText}>
+                <Text style={styles.tellTitle}>
+                  {writing ? t('place.writing') : t('place.tellTitle')}
+                </Text>
+                <Text style={styles.tellHint}>{storyError ?? t('place.tellHint')}</Text>
+              </View>
+              {writing ? (
+                <ActivityIndicator color={colors.primary} />
+              ) : (
+                <Pressable
+                  onPress={onTellStory}
+                  accessibilityRole="button"
+                  hitSlop={6}
+                  style={({ pressed }) => [styles.tellButton, pressed && { opacity: 0.8 }]}>
+                  <Text style={styles.tellButtonText}>
+                    {storyError ? t('place.retry') : t('place.tell')}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
           ) : (
             <Text style={styles.storySoon}>{t('place.storySoon')}</Text>
           )}
@@ -191,7 +266,11 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: radius.full,
     backgroundColor: colors.background,
   },
-  visitText: { fontFamily: fonts.medium, fontSize: fontSize.xs + 1, color: colors.text },
+  visitText: {
+    fontFamily: fonts.medium,
+    fontSize: fontSize.xs + 1,
+    color: colors.text,
+  },
   body: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   category: {
     fontFamily: fonts.medium,
@@ -206,8 +285,17 @@ const useStyles = makeStyles((colors) => ({
     lineHeight: 34,
     color: colors.text,
   },
-  areaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.sm },
-  area: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textSecondary },
+  areaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: spacing.sm,
+  },
+  area: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
+  },
   story: {
     marginTop: spacing.lg,
     fontFamily: fonts.regular,
@@ -223,8 +311,65 @@ const useStyles = makeStyles((colors) => ({
     color: colors.textMuted,
     fontStyle: 'italic',
   },
-  tipRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg },
-  tip: { flex: 1, fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textSecondary },
+  tipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+  },
+  sourceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+  },
+  source: {
+    flex: 1,
+    fontFamily: fonts.regular,
+    fontSize: fontSize.xs,
+    color: colors.textMuted,
+  },
+  tellCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md - 4,
+    marginTop: spacing.lg,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+  },
+  tellText: { flex: 1 },
+  tellTitle: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.sm,
+    color: colors.text,
+  },
+  tellHint: {
+    marginTop: 2,
+    fontFamily: fonts.regular,
+    fontSize: fontSize.xs,
+    lineHeight: 17,
+    color: colors.textSecondary,
+  },
+  tellButton: {
+    paddingHorizontal: spacing.md,
+    height: 36,
+    borderRadius: radius.full,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tellButtonText: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.xs + 1,
+    color: colors.onPrimary,
+  },
+  tip: {
+    flex: 1,
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
+  },
   actions: {
     flexDirection: 'row',
     gap: spacing.md - 4,

@@ -37,4 +37,13 @@ public final class AssistantDtos {
      * places = locurile despre care vorbește (aplicația le arată ca butoane).
      */
     public record ChatResponse(String reply, PlanResponse route, List<PlannedStop> places) {}
+
+    /** POST /api/assistant/story: povestea unui loc din `places`. */
+    public record StoryRequest(
+            @NotBlank @Size(max = 40) String id,
+            @NotBlank @Pattern(regexp = "[a-z]{2}") String lang,
+            @Size(max = 80) String city) {}
+
+    /** source: "wikipedia" (scrisă din articol) sau "ai" (fără sursă, doar ce e locul). */
+    public record StoryResponse(String story, String tip, String source) {}
 }

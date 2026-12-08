@@ -55,6 +55,7 @@ Modelul poate folosi două unelte pe datele noastre: `search_places` (tabela `pl
 | POST   | `/api/routes/generate` | –     | `{start:{latitude,longitude}, duration: 1h\|2h\|3h+, interests:[...]}` → `{stops:[{id,name,kind,coord,visitMinutes}], totalMinutes}` (locuri reale din OpenStreetMap) |
 | POST   | `/api/routes/walk`    | –      | `{points:[coord,...]}` → `{legs:[{meters,walkMinutes}], path, waypoints}` (drumul pe jos, OSRM) |
 | POST   | `/api/assistant/chat` | –      | `{messages:[{role,text}], city:{name,coord}, location?, lang}` → `{reply, route?, places?}` (Rovi) |
+| POST   | `/api/assistant/story` | –      | `{id, lang, city?}` → `{story, tip?, source: wikipedia\|ai}` (povestea unui loc, după Wikipedia când există) |
 | GET    | `/api/explore`        | –      | `?lat&lon&radius&kinds=cafe,bar` sau `?lat&lon&q=catedrala` → locuri din `places` |
 | GET    | `/api/routes`         | Bearer | rutele salvate, cele mai noi primele           |
 | POST   | `/api/routes`         | Bearer | body = ruta (JSON) → `{id, savedAt, route}`    |

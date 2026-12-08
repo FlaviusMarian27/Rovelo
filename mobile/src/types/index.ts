@@ -85,4 +85,5 @@ export type PlaceStory = {
   area: string;
   story: string;
   tip: string;
+  source?: 'wikipedia' | 'ai'; // scrisă de Rovi (după Wikipedia sau fără surse); lipsește la cele scrise de noi
 };

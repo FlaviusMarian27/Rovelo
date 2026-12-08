@@ -15,11 +15,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 import ro.rovelo.backend.assistant.AssistantDtos.ChatRequest;
 import ro.rovelo.backend.assistant.AssistantDtos.ChatResponse;
+import ro.rovelo.backend.assistant.AssistantDtos.StoryRequest;
+import ro.rovelo.backend.assistant.AssistantDtos.StoryResponse;
 
 /**
  * POST /api/assistant/chat — vorbești cu Rovi (merge și pentru guest).
  *   { messages: [{role, text}], city: {name, coord}, location?: coord, lang: "ro" }
  *   → { reply, route?: {stops, totalMinutes}, places?: [...] }
+ * POST /api/assistant/story — povestea unui loc (Place story), vezi StoryService.
  * Limită simplă: câteva mesaje pe minut de pe același IP, ca să nu consumăm cota gratuită a modelului.
  */
 @RestController
@@ -30,20 +33,35 @@ public class AssistantController {
     private record Window(long minute, int count) {}
 
     private final AssistantService assistant;
+    private final StoryService stories;
     private final Map<String, Window> usage = new ConcurrentHashMap<>();
 
-    public AssistantController(AssistantService assistant) {
+    public AssistantController(AssistantService assistant, StoryService stories) {
         this.assistant = assistant;
+        this.stories = stories;
     }
 
     @PostMapping("/api/assistant/chat")
     public ChatResponse chat(@Valid @RequestBody ChatRequest req, HttpServletRequest http) {
+        limit(http);
+        return assistant.chat(req);
+    }
+
+    /** POST /api/assistant/story { id, lang, city? } → { story, tip?, source: wikipedia|ai } */
+    @PostMapping("/api/assistant/story")
+    public StoryResponse story(@Valid @RequestBody StoryRequest req, HttpServletRequest http) {
+        StoryResponse cached = stories.cached(req);
+        if (cached != null) return cached; // deja scrisă: nu consumă din limită
+        limit(http);
+        return stories.story(req);
+    }
+
+    private void limit(HttpServletRequest http) {
         long minute = Instant.now().getEpochSecond() / 60;
         Window w = usage.merge(http.getRemoteAddr(), new Window(minute, 1),
                 (old, now) -> old.minute() == minute ? new Window(minute, old.count() + 1) : now);
         if (w.count() > PER_MINUTE) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "The assistant is busy. Try again in a minute.");
         }
-        return assistant.chat(req);
     }
 }
