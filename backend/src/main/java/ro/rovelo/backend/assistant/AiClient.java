@@ -48,7 +48,8 @@ public class AiClient {
     public AiClient(
             @Value("${rovelo.ai.base-url}") String baseUrl,
             @Value("${rovelo.ai.api-key:}") String apiKey,
-            @Value("${rovelo.ai.model}") String model) {
+            @Value("${rovelo.ai.model}") String model,
+            @Value("${rovelo.ai.timeout-seconds:12}") int timeoutSeconds) {
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.models = java.util.Arrays.stream(model.split(","))
@@ -57,7 +58,8 @@ public class AiClient {
                 .toList();
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
-        factory.setReadTimeout(Duration.ofSeconds(40));
+        // un model care tace prea mult e probabil aglomerat: trecem la următorul
+        factory.setReadTimeout(Duration.ofSeconds(Math.max(5, timeoutSeconds)));
         this.http = RestClient.builder().requestFactory(factory).build();
     }
 

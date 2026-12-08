@@ -38,7 +38,7 @@ docker compose up -d osrm           # apoi pornește odată cu baza: docker comp
 ## Rovi (asistentul AI)
 Rovi folosește un model AI prin API „compatibil OpenAI”, implicit Gemini (Google AI Studio, nivel gratuit).
 Cheia o faci pe https://aistudio.google.com/apikey și o pui în `backend/.env` (vezi `.env.example`):
-`AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`. Fără cheie, chatul răspunde „Rovi nu e configurat”.
+`AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_SECONDS`. Fără cheie, chatul răspunde „Rovi nu e configurat”.
 Modelul poate folosi două unelte pe datele noastre: `search_places` (tabela `places`) și `plan_walk`
 (generatorul de rute). Limită: 8 mesaje / minut / IP.
 

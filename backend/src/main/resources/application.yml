@@ -34,8 +34,10 @@ rovelo:
   ai:
     base-url: ${AI_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
     api-key: ${AI_API_KEY:}
-    # listă de rezervă: dacă primul model e ocupat, îl încercăm pe următorul
-    model: ${AI_MODEL:gemini-flash-latest,gemini-3.5-flash,gemini-2.5-flash,gemini-flash-lite-latest}
+    # listă de rezervă: dacă primul model e ocupat, îl încercăm pe următorul (cele rapide primele)
+    model: ${AI_MODEL:gemini-2.5-flash,gemini-flash-lite-latest,gemini-flash-latest}
+    # cât așteptăm un model până trecem la următorul (secunde)
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:12}
   jwt:
     secret: ${JWT_SECRET}
     # cât e valabil un token după login (după aceea trebuie login din nou)
