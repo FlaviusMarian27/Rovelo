@@ -233,6 +233,32 @@ const fr: Translations = {
     startRoute: 'Commencer un parcours ici',
     yourRoute: 'Ton parcours · {{count}}',
   },
+  assistant: {
+    open: 'Demande à Rovi, ton guide IA',
+    name: 'Rovi',
+    subtitle: 'Ton guide de balade IA',
+    thinking: 'Je réfléchis…',
+    clear: 'Nouvelle conversation',
+    greeting: 'Salut {{name}} !',
+    greetingAnon: 'Salut !',
+    intro:
+      'Je suis Rovi. Demande-moi une balade, ce qui vaut le détour à proximité ou l’histoire d’un lieu.',
+    placeholder: 'Demande quelque chose à Rovi…',
+    send: 'Envoyer',
+    error: 'Une erreur s’est produite. Réessaie dans un instant.',
+    suggestions: {
+      s1: 'Une balade d’une heure près de moi',
+      s2: 'Qu’y a-t-il d’intéressant ici ?',
+      s3: 'Un café et un parc, 2 heures',
+      s4: 'Raconte-moi l’histoire du Bastion',
+    },
+    mock: {
+      walk: 'Bientôt, je planifierai des balades ici, dans le chat. En attendant, utilise « Générer le parcours » sur l’accueil.',
+      nearby:
+        'Bientôt, je te dirai ce qu’il y a autour de toi. Pour l’instant, ouvre Explorer pour voir les lieux sur la carte.',
+      default: 'J’apprends encore. Dans quelques jours, je pourrai vraiment te répondre !',
+    },
+  },
   scan: {
     title: 'Scanner un bâtiment',
     flashOn: 'Flash activé',

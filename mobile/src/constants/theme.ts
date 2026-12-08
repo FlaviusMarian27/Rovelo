@@ -20,6 +20,7 @@ export const lightColors = {
   error: '#BF1C21',
   backdrop: 'rgba(0, 0, 0, 0.35)', // în spatele panourilor (bottom sheet, meniu)
   shadow: '#000000',
+  leaf: '#3A9D5D', // frunza mascotei Rovi (singurul verde din aplicație)
 
   // Punctul albastru "tu ești aici" de pe hartă (convenția din toate aplicațiile de hărți)
   userLocation: '#2F6FED',
@@ -47,6 +48,7 @@ export const darkColors: Colors = {
   error: '#F2555A',
   backdrop: 'rgba(0, 0, 0, 0.6)',
   shadow: '#000000',
+  leaf: '#4CAF72',
 
   userLocation: '#4F8BFF',
   userLocationHalo: 'rgba(79, 139, 255, 0.25)',

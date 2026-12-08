@@ -18,6 +18,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { AssistantButton } from '@/components/assistant/assistant-button';
 import { CityPicker } from '@/components/city-picker';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -102,6 +103,8 @@ export default function HomeScreen() {
       </ScrollView>
 
       <View style={styles.bottom}>
+        {/* Rovi, asistentul AI: plutește deasupra butonului de generare */}
+        <AssistantButton style={styles.assistant} />
         <Text style={styles.note}>
           {selected.length ? t('home.noteReady') : t('home.noteNoInterest')}
         </Text>
@@ -157,6 +160,7 @@ const useStyles = makeStyles((colors) => ({
     marginBottom: spacing.md - 2,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm + 2 },
+  assistant: { position: 'absolute', right: spacing.lg, top: -72 },
   bottom: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,

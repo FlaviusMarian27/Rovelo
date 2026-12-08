@@ -100,6 +100,10 @@ function RootStack() {
           <Stack.Screen name="(tabs)" />
           {/* Camera: full-screen, peste taburi */}
           <Stack.Screen
+            name="assistant"
+            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          />
+          <Stack.Screen
             name="scan"
             options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
           />

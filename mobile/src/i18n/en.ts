@@ -224,6 +224,31 @@ const en = {
     startRoute: 'Start a route here',
     yourRoute: 'Your route · {{count}}',
   },
+  assistant: {
+    open: 'Ask Rovi, your AI guide',
+    name: 'Rovi',
+    subtitle: 'Your AI walking guide',
+    thinking: 'Thinking…',
+    clear: 'New conversation',
+    greeting: 'Hi {{name}}!',
+    greetingAnon: 'Hi there!',
+    intro: "I'm Rovi. Ask me for a walk, what's worth seeing nearby or the story of a place.",
+    placeholder: 'Ask Rovi something…',
+    send: 'Send',
+    error: 'Something went wrong. Try again in a moment.',
+    suggestions: {
+      s1: 'Plan a 1-hour walk near me',
+      s2: "What's interesting around here?",
+      s3: 'A coffee and a park, 2 hours',
+      s4: 'Tell me about the Bastion',
+    },
+    mock: {
+      walk: "Soon I'll plan walks right here in the chat. Until then, use Generate route on Home.",
+      nearby:
+        "Soon I'll tell you what's around you. For now, open Explore to see nearby places on the map.",
+      default: "I'm still learning. In a few days I'll be able to answer for real!",
+    },
+  },
   scan: {
     title: 'Scan a building',
     flashOn: 'Flash on',

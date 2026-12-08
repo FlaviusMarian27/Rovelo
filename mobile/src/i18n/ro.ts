@@ -237,6 +237,31 @@ const ro: RoTranslations = {
     startRoute: 'Începe un traseu de aici',
     yourRoute: 'Traseul tău · {{count}}',
   },
+  assistant: {
+    open: 'Întreabă-l pe Rovi, ghidul tău AI',
+    name: 'Rovi',
+    subtitle: 'Ghidul tău AI de plimbare',
+    thinking: 'Mă gândesc…',
+    clear: 'Conversație nouă',
+    greeting: 'Salut, {{name}}!',
+    greetingAnon: 'Salut!',
+    intro: 'Sunt Rovi. Cere-mi o plimbare, ce merită văzut prin apropiere sau povestea unui loc.',
+    placeholder: 'Întreabă-l ceva pe Rovi…',
+    send: 'Trimite',
+    error: 'Ceva n-a mers. Încearcă din nou peste puțin.',
+    suggestions: {
+      s1: 'Fă-mi o plimbare de o oră pe aici',
+      s2: 'Ce e interesant prin zonă?',
+      s3: 'O cafea și un parc, 2 ore',
+      s4: 'Spune-mi povestea Bastionului',
+    },
+    mock: {
+      walk: 'În curând îți fac plimbări direct aici, în chat. Până atunci, folosește „Generează traseul” de pe Acasă.',
+      nearby:
+        'În curând îți spun ce e în jurul tău. Deocamdată, deschide Explorează ca să vezi locurile pe hartă.',
+      default: 'Încă învăț. În câteva zile o să-ți pot răspunde de-adevăratelea!',
+    },
+  },
   scan: {
     title: 'Scanează o clădire',
     flashOn: 'Bliț pornit',

@@ -233,6 +233,32 @@ const de: Translations = {
     startRoute: 'Route hier starten',
     yourRoute: 'Deine Route · {{count}}',
   },
+  assistant: {
+    open: 'Frag Rovi, deinen KI-Guide',
+    name: 'Rovi',
+    subtitle: 'Dein KI-Spazierguide',
+    thinking: 'Ich überlege…',
+    clear: 'Neues Gespräch',
+    greeting: 'Hallo {{name}}!',
+    greetingAnon: 'Hallo!',
+    intro:
+      'Ich bin Rovi. Frag mich nach einem Spaziergang, Sehenswertem in der Nähe oder der Geschichte eines Ortes.',
+    placeholder: 'Frag Rovi etwas…',
+    send: 'Senden',
+    error: 'Etwas ist schiefgelaufen. Versuche es gleich noch einmal.',
+    suggestions: {
+      s1: 'Plane einen einstündigen Spaziergang in meiner Nähe',
+      s2: 'Was ist hier interessant?',
+      s3: 'Ein Kaffee und ein Park, 2 Stunden',
+      s4: 'Erzähl mir von der Bastion',
+    },
+    mock: {
+      walk: 'Bald plane ich Spaziergänge direkt hier im Chat. Bis dahin nutze „Route erstellen“ auf Start.',
+      nearby:
+        'Bald sage ich dir, was in deiner Nähe ist. Öffne vorerst Entdecken, um Orte auf der Karte zu sehen.',
+      default: 'Ich lerne noch. In ein paar Tagen kann ich dir richtig antworten!',
+    },
+  },
   scan: {
     title: 'Gebäude scannen',
     flashOn: 'Blitz an',

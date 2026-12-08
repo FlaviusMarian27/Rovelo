@@ -232,6 +232,31 @@ const es: Translations = {
     startRoute: 'Empezar una ruta aquí',
     yourRoute: 'Tu ruta · {{count}}',
   },
+  assistant: {
+    open: 'Pregúntale a Rovi, tu guía con IA',
+    name: 'Rovi',
+    subtitle: 'Tu guía de paseos con IA',
+    thinking: 'Pensando…',
+    clear: 'Nueva conversación',
+    greeting: '¡Hola, {{name}}!',
+    greetingAnon: '¡Hola!',
+    intro: 'Soy Rovi. Pídeme un paseo, qué merece la pena ver cerca o la historia de un lugar.',
+    placeholder: 'Pregúntale algo a Rovi…',
+    send: 'Enviar',
+    error: 'Algo salió mal. Inténtalo de nuevo en un momento.',
+    suggestions: {
+      s1: 'Un paseo de una hora cerca de mí',
+      s2: '¿Qué hay de interesante por aquí?',
+      s3: 'Un café y un parque, 2 horas',
+      s4: 'Cuéntame la historia del Bastión',
+    },
+    mock: {
+      walk: 'Pronto planearé paseos aquí mismo, en el chat. Mientras tanto, usa «Generar ruta» en Inicio.',
+      nearby:
+        'Pronto te diré qué hay a tu alrededor. Por ahora, abre Explorar para ver los lugares en el mapa.',
+      default: 'Todavía estoy aprendiendo. ¡En unos días podré responderte de verdad!',
+    },
+  },
   scan: {
     title: 'Escanear un edificio',
     flashOn: 'Flash activado',

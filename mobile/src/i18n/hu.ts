@@ -234,6 +234,32 @@ const hu: Translations = {
     startRoute: 'Útvonal indítása innen',
     yourRoute: 'Az útvonalad · {{count}}',
   },
+  assistant: {
+    open: 'Kérdezd Rovit, az MI-idegenvezetődet',
+    name: 'Rovi',
+    subtitle: 'MI-sétatársad',
+    thinking: 'Gondolkodom…',
+    clear: 'Új beszélgetés',
+    greeting: 'Szia, {{name}}!',
+    greetingAnon: 'Szia!',
+    intro:
+      'Rovi vagyok. Kérj tőlem sétát, nézd meg, mi érdekes a közelben, vagy kérdezd egy hely történetét.',
+    placeholder: 'Kérdezz valamit Rovitól…',
+    send: 'Küldés',
+    error: 'Hiba történt. Próbáld újra kicsit később.',
+    suggestions: {
+      s1: 'Tervezz egy egyórás sétát a közelemben',
+      s2: 'Mi érdekes itt a környéken?',
+      s3: 'Egy kávé és egy park, 2 óra',
+      s4: 'Meséld el a Bástya történetét',
+    },
+    mock: {
+      walk: 'Hamarosan itt, a csevegésben tervezek sétákat. Addig használd a Kezdőlapon az „Útvonal készítése” gombot.',
+      nearby:
+        'Hamarosan elmondom, mi van körülötted. Addig nyisd meg a Felfedezést, és nézd a helyeket a térképen.',
+      default: 'Még tanulok. Néhány nap múlva már igazán tudok válaszolni!',
+    },
+  },
   scan: {
     title: 'Épület beolvasása',
     flashOn: 'Vaku be',
