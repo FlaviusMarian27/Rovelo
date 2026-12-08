@@ -39,6 +39,7 @@ import { useRoute } from '@/context/route';
 import { useSession } from '@/context/session';
 import { makeStyles, useTheme } from '@/context/theme';
 import { findPlace, placeStories } from '@/data/mock';
+import { kindIcon } from '@/data/place-kinds';
 import { cachedPlace } from '@/services/place-cache';
 import { cachedStory, canTellStory, tellStory } from '@/services/story-api';
 import type { PlaceStory } from '@/types';
@@ -76,6 +77,7 @@ export default function PlaceScreen() {
   }
 
   const inRoute = !!activeRoute?.stops.some((s) => s.id === place.id);
+  const KindIcon = kindIcon(place.kind);
   const saved = isPlaceSaved(place.id);
 
   async function onTellStory() {
@@ -116,7 +118,9 @@ export default function PlaceScreen() {
             <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" />
           ) : (
             <View style={styles.heroPlaceholder}>
-              <Landmark size={48} color={colors.textMuted} strokeWidth={1.25} />
+              <View style={styles.heroIcon}>
+                <KindIcon size={56} color={colors.primary} strokeWidth={1.5} />
+              </View>
             </View>
           )}
           <SafeAreaView edges={['top']} style={styles.heroBar}>
@@ -242,7 +246,20 @@ function HeroButton({
 const useStyles = makeStyles((colors) => ({
   safe: { flex: 1, backgroundColor: colors.background },
   hero: { height: 330, backgroundColor: colors.surface },
-  heroPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  heroPlaceholder: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+  },
+  heroIcon: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   heroBar: {
     position: 'absolute',
     left: spacing.md,

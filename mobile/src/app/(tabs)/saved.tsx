@@ -2,7 +2,7 @@
 // și locurile salvate (din Place story), tot pe server.
 // Tragi în jos ca să reîncarci lista de pe server. Chip-urile de sus filtrează: All / Routes / Places.
 import { router } from 'expo-router';
-import { Bookmark, ChevronRight, Landmark } from 'lucide-react-native';
+import { Bookmark, ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -22,6 +22,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { fonts, fontSize, radius, spacing } from '@/constants/theme';
 import { routeBaseId, useRoute } from '@/context/route';
 import { makeStyles, useTheme } from '@/context/theme';
+import { kindIcon } from '@/data/place-kinds';
 import type { Route } from '@/types';
 import { formatMinutes } from '@/utils/geo';
 
@@ -131,11 +132,7 @@ export default function SavedScreen() {
                   onPress={() =>
                     router.push({ pathname: '/route/place/[id]', params: { id: p.id } })
                   }
-                  thumb={
-                    <View style={styles.placeThumb}>
-                      <Landmark size={26} color={colors.primary} strokeWidth={1.5} />
-                    </View>
-                  }
+                  thumb={<PlaceThumb kind={p.kind} />}
                   title={p.name}
                   meta={t('place.visit', { min: p.visitMinutes })}
                   tags={p.story?.category}
@@ -145,6 +142,17 @@ export default function SavedScreen() {
         </>
       )}
     </SafeAreaView>
+  );
+}
+
+function PlaceThumb({ kind }: { kind?: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const Icon = kindIcon(kind);
+  return (
+    <View style={styles.placeThumb}>
+      <Icon size={26} color={colors.primary} strokeWidth={1.5} />
+    </View>
   );
 }
 

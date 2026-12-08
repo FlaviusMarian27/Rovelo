@@ -24,7 +24,7 @@ import { fonts, fontSize, radius, spacing } from '@/constants/theme';
 import { useCity } from '@/context/city';
 import { useRoute } from '@/context/route';
 import { makeStyles, useTheme } from '@/context/theme';
-import { PLACE_GROUPS, type PlaceGroup } from '@/data/place-kinds';
+import { kindIcon, PLACE_GROUPS, type PlaceGroup } from '@/data/place-kinds';
 import { exploreNearby, searchPlaces } from '@/services/explore-api';
 import { rememberPlaces } from '@/services/place-cache';
 import type { Coord, Stop } from '@/types';
@@ -259,6 +259,7 @@ export default function ExploreScreen() {
               }
               accessibilityRole="button"
               style={styles.cardHead}>
+              <SelectedIcon kind={selected.kind} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardName} numberOfLines={2}>
                   {selected.name}
@@ -297,6 +298,17 @@ export default function ExploreScreen() {
           )
         )}
       </View>
+    </View>
+  );
+}
+
+function SelectedIcon({ kind }: { kind?: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const Icon = kindIcon(kind);
+  return (
+    <View style={styles.kindIcon}>
+      <Icon size={22} color={colors.primary} strokeWidth={1.75} />
     </View>
   );
 }
@@ -375,7 +387,15 @@ const useStyles = makeStyles((colors) => ({
     shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md - 4 },
+  kindIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   cardName: { fontFamily: fonts.semibold, fontSize: fontSize.lg, color: colors.text },
   cardMeta: {
     marginTop: 2,
