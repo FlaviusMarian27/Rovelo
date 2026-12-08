@@ -246,17 +246,17 @@ const de: Translations = {
     placeholder: 'Frag Rovi etwas…',
     send: 'Senden',
     error: 'Etwas ist schiefgelaufen. Versuche es gleich noch einmal.',
+    openRoute: 'Route öffnen',
+    routeReady: 'Dein Spaziergang ist fertig.',
+    empty: 'Darauf weiß ich nichts zu sagen. Frag es anders.',
+    notSetUp: 'Rovi ist auf dem Server noch nicht eingerichtet (KI-Schlüssel fehlt).',
+    busy: 'Rovi ist gerade beschäftigt. Versuche es in einer Minute erneut.',
+    unavailable: 'Rovi kann gerade nicht antworten. Versuche es gleich noch einmal.',
     suggestions: {
       s1: 'Plane einen einstündigen Spaziergang in meiner Nähe',
       s2: 'Was ist hier interessant?',
       s3: 'Ein Kaffee und ein Park, 2 Stunden',
       s4: 'Erzähl mir von der Bastion',
-    },
-    mock: {
-      walk: 'Bald plane ich Spaziergänge direkt hier im Chat. Bis dahin nutze „Route erstellen“ auf Start.',
-      nearby:
-        'Bald sage ich dir, was in deiner Nähe ist. Öffne vorerst Entdecken, um Orte auf der Karte zu sehen.',
-      default: 'Ich lerne noch. In ein paar Tagen kann ich dir richtig antworten!',
     },
   },
   scan: {

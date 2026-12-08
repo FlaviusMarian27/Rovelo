@@ -249,17 +249,17 @@ const ro: RoTranslations = {
     placeholder: 'Întreabă-l ceva pe Rovi…',
     send: 'Trimite',
     error: 'Ceva n-a mers. Încearcă din nou peste puțin.',
+    openRoute: 'Deschide traseul',
+    routeReady: 'Plimbarea ta e gata.',
+    empty: 'Nu știu ce să-ți răspund la asta. Încearcă să întrebi altfel.',
+    notSetUp: 'Rovi nu e configurat încă pe server (lipsește cheia AI).',
+    busy: 'Rovi e ocupat acum. Încearcă din nou peste un minut.',
+    unavailable: 'Rovi nu poate răspunde acum. Încearcă din nou puțin mai târziu.',
     suggestions: {
       s1: 'Fă-mi o plimbare de o oră pe aici',
       s2: 'Ce e interesant prin zonă?',
       s3: 'O cafea și un parc, 2 ore',
       s4: 'Spune-mi povestea Bastionului',
-    },
-    mock: {
-      walk: 'În curând îți fac plimbări direct aici, în chat. Până atunci, folosește „Generează traseul” de pe Acasă.',
-      nearby:
-        'În curând îți spun ce e în jurul tău. Deocamdată, deschide Explorează ca să vezi locurile pe hartă.',
-      default: 'Încă învăț. În câteva zile o să-ți pot răspunde de-adevăratelea!',
     },
   },
   scan: {

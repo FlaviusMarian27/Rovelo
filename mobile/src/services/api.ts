@@ -11,6 +11,9 @@ const SERVER_MESSAGES: Record<string, string> = {
   'This nickname is already taken.': 'errors.nicknameTaken',
   'The map service is busy. Try again in a moment.': 'errors.mapBusy',
   'Not enough interesting places nearby.': 'errors.noPlacesNearby',
+  "The assistant isn't set up yet.": 'assistant.notSetUp',
+  'The assistant is busy. Try again in a minute.': 'assistant.busy',
+  'The assistant is unavailable right now.': 'assistant.unavailable',
 };
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');

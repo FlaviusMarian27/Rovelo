@@ -1,7 +1,9 @@
 // Chatul cu Rovi, asistentul AI. Se deschide din butonul cu mascota de pe Acasă.
-// Deocamdată răspunsurile sunt de test (services/assistant.ts); interfața e cea finală.
+// Rovi răspunde prin backend (services/assistant.ts); când face o plimbare, apare un card
+// cu „Deschide traseul”, iar locurile despre care vorbește apar ca butoane.
+import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import { ArrowUp, RotateCcw, X } from 'lucide-react-native';
+import { ArrowUp, MapPin, Navigation, RotateCcw, X } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   KeyboardAvoidingView,
@@ -18,9 +20,28 @@ import { useTranslation } from 'react-i18next';
 
 import { Mascot } from '@/components/assistant/mascot';
 import { fonts, fontSize, radius, spacing } from '@/constants/theme';
+import { useCity } from '@/context/city';
+import { useRoute } from '@/context/route';
 import { useSession } from '@/context/session';
 import { makeStyles, useTheme } from '@/context/theme';
 import { ask, keepConversation, loadConversation, type ChatMessage } from '@/services/assistant';
+import { rememberPlaces } from '@/services/place-cache';
+import type { Coord, Duration, Stop } from '@/types';
+import { buildRoute, formatMinutes } from '@/utils/geo';
+
+// Unde ești (doar dacă ai dat deja voie la locație; chatul nu cere permisiuni)
+async function currentLocation(): Promise<Coord | null> {
+  try {
+    const { granted } = await Location.getForegroundPermissionsAsync();
+    if (!granted) return null;
+    const pos = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60_000 });
+    return pos ? { latitude: pos.coords.latitude, longitude: pos.coords.longitude } : null;
+  } catch {
+    return null;
+  }
+}
+
+const durationFor = (min: number): Duration => (min <= 75 ? '1h' : min <= 150 ? '2h' : '3h+');
 
 const SUGGESTIONS = ['s1', 's2', 's3', 's4'] as const;
 
@@ -28,7 +49,9 @@ export default function AssistantScreen() {
   const { colors, scheme } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
-  const { user } = useSession();
+  const { user, token } = useSession();
+  const { city } = useCity();
+  const { openRoute } = useRoute();
   const [messages, setMessages] = useState<ChatMessage[]>(loadConversation);
   const [text, setText] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -44,12 +67,19 @@ export default function AssistantScreen() {
     setText('');
     setThinking(true);
     try {
-      const answer = await ask(next);
-      setMessages((cur) => [...cur, { id: `a${Date.now()}`, role: 'assistant', text: answer }]);
-    } catch {
+      const location = await currentLocation();
+      const answer = await ask(next, { city, location, token: user?.isGuest ? null : token });
+      if (answer.places) rememberPlaces(answer.places);
+      setMessages((cur) => [...cur, answer]);
+    } catch (e) {
       setMessages((cur) => [
         ...cur,
-        { id: `a${Date.now()}`, role: 'assistant', text: t('assistant.error') },
+        {
+          id: `a${Date.now()}`,
+          role: 'assistant',
+          text: e instanceof Error && e.message ? e.message : t('assistant.error'),
+          error: true,
+        },
       ]);
     } finally {
       setThinking(false);
@@ -57,6 +87,29 @@ export default function AssistantScreen() {
   }
 
   const empty = messages.length === 0;
+
+  // Plimbarea lui Rovi devine ruta activă (drumul pe străzi se calculează singur)
+  function openWalk(route: { stops: Stop[]; totalMinutes: number }) {
+    openRoute(
+      buildRoute(
+        {
+          id: `rovi-${Date.now()}`,
+          title: t('route.generatedTitle', { city: city.name }),
+          duration: durationFor(route.totalMinutes),
+          pace: t('route.pace'),
+          tags: [],
+        },
+        route.stops,
+      ),
+    );
+    router.back();
+    router.navigate('/route');
+  }
+
+  function openPlace(place: Stop) {
+    router.back();
+    router.push({ pathname: '/explore/place/[id]', params: { id: place.id } });
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -124,9 +177,51 @@ export default function AssistantScreen() {
                 entering={FadeInDown.duration(220)}
                 style={[styles.row, m.role === 'user' ? styles.rowUser : styles.rowBot]}>
                 {m.role === 'assistant' && <Mascot size={28} />}
-                <View
-                  style={[styles.bubble, m.role === 'user' ? styles.bubbleUser : styles.bubbleBot]}>
-                  <Text style={m.role === 'user' ? styles.textUser : styles.textBot}>{m.text}</Text>
+                <View style={styles.botColumn}>
+                  <View
+                    style={[
+                      styles.bubble,
+                      m.role === 'user' ? styles.bubbleUser : styles.bubbleBot,
+                      m.error && styles.bubbleError,
+                    ]}>
+                    <Text style={m.role === 'user' ? styles.textUser : styles.textBot}>
+                      {m.text}
+                    </Text>
+                  </View>
+                  {m.route && (
+                    <View style={styles.routeCard}>
+                      <Text style={styles.routeMeta}>
+                        {t('common.stops', { count: m.route.stops.length })} ·{' '}
+                        {formatMinutes(m.route.totalMinutes)}
+                      </Text>
+                      <Text style={styles.routeStops} numberOfLines={3}>
+                        {m.route.stops.map((s) => s.name).join(' → ')}
+                      </Text>
+                      <Pressable
+                        onPress={() => openWalk(m.route!)}
+                        accessibilityRole="button"
+                        style={({ pressed }) => [styles.routeBtn, pressed && { opacity: 0.85 }]}>
+                        <Navigation size={16} color={colors.onPrimary} strokeWidth={2} />
+                        <Text style={styles.routeBtnText}>{t('assistant.openRoute')}</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                  {m.places && (
+                    <View style={styles.placeChips}>
+                      {m.places.map((p) => (
+                        <Pressable
+                          key={p.id}
+                          onPress={() => openPlace(p)}
+                          accessibilityRole="button"
+                          style={({ pressed }) => [styles.placeChip, pressed && { opacity: 0.7 }]}>
+                          <MapPin size={14} color={colors.primary} strokeWidth={2} />
+                          <Text style={styles.placeChipText} numberOfLines={1}>
+                            {p.name}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
                 </View>
               </Animated.View>
             ))
@@ -222,6 +317,53 @@ const useStyles = makeStyles((colors) => ({
   },
   bubbleUser: { backgroundColor: colors.primary, borderBottomRightRadius: radius.sm / 2 },
   bubbleBot: { backgroundColor: colors.surface, borderBottomLeftRadius: radius.sm / 2 },
+  bubbleError: { borderWidth: 1, borderColor: colors.error },
+  botColumn: { flexShrink: 1, gap: spacing.sm },
+  routeCard: {
+    gap: spacing.xs + 2,
+    padding: spacing.md - 2,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  routeMeta: { fontFamily: fonts.semibold, fontSize: fontSize.sm, color: colors.text },
+  routeStops: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+    lineHeight: 20,
+    color: colors.textSecondary,
+  },
+  routeBtn: {
+    marginTop: spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
+  },
+  routeBtnText: { fontFamily: fonts.semibold, fontSize: fontSize.sm + 1, color: colors.onPrimary },
+  placeChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  placeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    maxWidth: '100%',
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.sm - 2,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  placeChipText: {
+    flexShrink: 1,
+    fontFamily: fonts.medium,
+    fontSize: fontSize.sm,
+    color: colors.text,
+  },
   textUser: {
     fontFamily: fonts.regular,
     fontSize: fontSize.md - 1,

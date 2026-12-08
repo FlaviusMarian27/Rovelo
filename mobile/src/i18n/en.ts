@@ -236,17 +236,17 @@ const en = {
     placeholder: 'Ask Rovi something…',
     send: 'Send',
     error: 'Something went wrong. Try again in a moment.',
+    openRoute: 'Open the route',
+    routeReady: 'Your walk is ready.',
+    empty: "I'm not sure what to say to that. Try asking differently.",
+    notSetUp: "Rovi isn't set up on the server yet (AI key missing).",
+    busy: 'Rovi is busy right now. Try again in a minute.',
+    unavailable: "Rovi can't answer right now. Try again in a moment.",
     suggestions: {
       s1: 'Plan a 1-hour walk near me',
       s2: "What's interesting around here?",
       s3: 'A coffee and a park, 2 hours',
       s4: 'Tell me about the Bastion',
-    },
-    mock: {
-      walk: "Soon I'll plan walks right here in the chat. Until then, use Generate route on Home.",
-      nearby:
-        "Soon I'll tell you what's around you. For now, open Explore to see nearby places on the map.",
-      default: "I'm still learning. In a few days I'll be able to answer for real!",
     },
   },
   scan: {

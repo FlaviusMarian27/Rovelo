@@ -246,17 +246,17 @@ const it: Translations = {
     placeholder: 'Chiedi qualcosa a Rovi…',
     send: 'Invia',
     error: 'Qualcosa è andato storto. Riprova tra poco.',
+    openRoute: 'Apri il percorso',
+    routeReady: 'La tua passeggiata è pronta.',
+    empty: 'Non so cosa rispondere. Prova a chiedere in un altro modo.',
+    notSetUp: 'Rovi non è ancora configurato sul server (manca la chiave IA).',
+    busy: 'Rovi è occupato. Riprova tra un minuto.',
+    unavailable: 'Rovi non può rispondere ora. Riprova tra poco.',
     suggestions: {
       s1: 'Una passeggiata di un’ora qui vicino',
       s2: 'Cosa c’è di interessante qui?',
       s3: 'Un caffè e un parco, 2 ore',
       s4: 'Raccontami la storia del Bastione',
-    },
-    mock: {
-      walk: 'Presto pianificherò passeggiate qui nella chat. Nel frattempo usa «Genera percorso» nella Home.',
-      nearby:
-        'Presto ti dirò cosa c’è intorno a te. Per ora apri Esplora per vedere i luoghi sulla mappa.',
-      default: 'Sto ancora imparando. Tra qualche giorno potrò risponderti davvero!',
     },
   },
   scan: {

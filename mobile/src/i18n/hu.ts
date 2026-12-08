@@ -247,17 +247,17 @@ const hu: Translations = {
     placeholder: 'Kérdezz valamit Rovitól…',
     send: 'Küldés',
     error: 'Hiba történt. Próbáld újra kicsit később.',
+    openRoute: 'Útvonal megnyitása',
+    routeReady: 'Elkészült a sétád.',
+    empty: 'Erre nem tudok mit mondani. Próbáld másképp kérdezni.',
+    notSetUp: 'Rovi még nincs beállítva a szerveren (hiányzik az MI-kulcs).',
+    busy: 'Rovi most foglalt. Próbáld újra egy perc múlva.',
+    unavailable: 'Rovi most nem tud válaszolni. Próbáld újra kicsit később.',
     suggestions: {
       s1: 'Tervezz egy egyórás sétát a közelemben',
       s2: 'Mi érdekes itt a környéken?',
       s3: 'Egy kávé és egy park, 2 óra',
       s4: 'Meséld el a Bástya történetét',
-    },
-    mock: {
-      walk: 'Hamarosan itt, a csevegésben tervezek sétákat. Addig használd a Kezdőlapon az „Útvonal készítése” gombot.',
-      nearby:
-        'Hamarosan elmondom, mi van körülötted. Addig nyisd meg a Felfedezést, és nézd a helyeket a térképen.',
-      default: 'Még tanulok. Néhány nap múlva már igazán tudok válaszolni!',
     },
   },
   scan: {

@@ -246,17 +246,17 @@ const fr: Translations = {
     placeholder: 'Demande quelque chose à Rovi…',
     send: 'Envoyer',
     error: 'Une erreur s’est produite. Réessaie dans un instant.',
+    openRoute: 'Ouvrir le parcours',
+    routeReady: 'Ta balade est prête.',
+    empty: 'Je ne sais pas quoi répondre à ça. Essaie de demander autrement.',
+    notSetUp: 'Rovi n’est pas encore configuré sur le serveur (clé IA manquante).',
+    busy: 'Rovi est occupé. Réessaie dans une minute.',
+    unavailable: 'Rovi ne peut pas répondre pour l’instant. Réessaie dans un instant.',
     suggestions: {
       s1: 'Une balade d’une heure près de moi',
       s2: 'Qu’y a-t-il d’intéressant ici ?',
       s3: 'Un café et un parc, 2 heures',
       s4: 'Raconte-moi l’histoire du Bastion',
-    },
-    mock: {
-      walk: 'Bientôt, je planifierai des balades ici, dans le chat. En attendant, utilise « Générer le parcours » sur l’accueil.',
-      nearby:
-        'Bientôt, je te dirai ce qu’il y a autour de toi. Pour l’instant, ouvre Explorer pour voir les lieux sur la carte.',
-      default: 'J’apprends encore. Dans quelques jours, je pourrai vraiment te répondre !',
     },
   },
   scan: {
