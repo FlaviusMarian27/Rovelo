@@ -15,6 +15,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import ro.rovelo.backend.assistant.AssistantDtos.ChatRequest;
 import ro.rovelo.backend.assistant.AssistantDtos.ChatResponse;
+import ro.rovelo.backend.assistant.AssistantDtos.ReplanRequest;
+import ro.rovelo.backend.assistant.AssistantDtos.ReplanResponse;
 import ro.rovelo.backend.assistant.AssistantDtos.StoryRequest;
 import ro.rovelo.backend.assistant.AssistantDtos.StoryResponse;
 
@@ -22,6 +24,7 @@ import ro.rovelo.backend.assistant.AssistantDtos.StoryResponse;
  * POST /api/assistant/chat — vorbești cu Rovi (merge și pentru guest).
  *   { messages: [{role, text}], city: {name, coord}, location?: coord, lang: "ro" }
  *   → { reply, route?: {stops, totalMinutes}, places?: [...] }
+ * POST /api/assistant/replan — Rovi alege ce opriri scoatem când ești în urmă (ReplanService).
  * POST /api/assistant/story — povestea unui loc (Place story), vezi StoryService.
  * Limită simplă: câteva mesaje pe minut de pe același IP, ca să nu consumăm cota gratuită a modelului.
  */
@@ -34,11 +37,13 @@ public class AssistantController {
 
     private final AssistantService assistant;
     private final StoryService stories;
+    private final ReplanService replans;
     private final Map<String, Window> usage = new ConcurrentHashMap<>();
 
-    public AssistantController(AssistantService assistant, StoryService stories) {
+    public AssistantController(AssistantService assistant, StoryService stories, ReplanService replans) {
         this.assistant = assistant;
         this.stories = stories;
+        this.replans = replans;
     }
 
     @PostMapping("/api/assistant/chat")
@@ -54,6 +59,13 @@ public class AssistantController {
         if (cached != null) return cached; // deja scrisă: nu consumă din limită
         limit(http);
         return stories.story(req);
+    }
+
+    /** POST /api/assistant/replan { lateMin, stops:[{id,name,kind,visitMinutes,savesMinutes}], interests, lang } → { remove, reason } */
+    @PostMapping("/api/assistant/replan")
+    public ReplanResponse replan(@Valid @RequestBody ReplanRequest req, HttpServletRequest http) {
+        limit(http);
+        return replans.replan(req);
     }
 
     private void limit(HttpServletRequest http) {

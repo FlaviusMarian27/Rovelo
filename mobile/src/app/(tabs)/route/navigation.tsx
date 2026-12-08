@@ -24,11 +24,13 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { Mascot } from '@/components/assistant/mascot';
 import { RouteMap, type RouteMapHandle } from '@/components/route/route-map';
 import { Button } from '@/components/ui/button';
 import { Menu, type MenuItem } from '@/components/ui/menu';
 import { fonts, fontSize, radius, spacing } from '@/constants/theme';
 import { useRoute, type WalkState } from '@/context/route';
+import { useSession } from '@/context/session';
 import { makeStyles, useTheme } from '@/context/theme';
 import { useGpsPosition, useSimulatedPosition } from '@/hooks/use-position';
 import { useWalkProgress } from '@/hooks/use-walk-progress';
@@ -60,6 +62,7 @@ function Navigation({ route, walkState }: { route: Route; walkState: WalkState }
   const styles = useStyles();
   const { t } = useTranslation();
   const { setDemo, addDelay, snoozeLate, endWalk, replaceRoute } = useRoute();
+  const { user, token } = useSession();
   const demo = walkState.demo;
   const [following, setFollowing] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -80,7 +83,9 @@ function Navigation({ route, walkState }: { route: Route; walkState: WalkState }
   async function onReplan() {
     if (walk.late === null) return;
     setReplanning(true);
-    const result = await replanRoute(route, walk.index, walk.late);
+    const result = await replanRoute(route, walk.index, walk.late, {
+      token: user?.isGuest ? null : token,
+    });
     setReplanning(false);
     if (result) setProposal(result);
     else {
@@ -202,6 +207,12 @@ function Navigation({ route, walkState }: { route: Route; walkState: WalkState }
           icon={Sparkles}
           title={t('nav.updated')}
           text={t('nav.removed', { names, min: proposal.savedMin })}>
+          {!!proposal.reason && (
+            <View style={styles.roviRow}>
+              <Mascot size={28} />
+              <Text style={styles.roviText}>{proposal.reason}</Text>
+            </View>
+          )}
           <View style={styles.row}>
             <View style={styles.flex}>
               <Button title={t('nav.keepOriginal')} variant="outline" onPress={keepOriginal} />
@@ -415,6 +426,22 @@ const useStyles = makeStyles((colors) => ({
   },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
   cardTitle: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.md, color: colors.text },
+  roviRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+    padding: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+  },
+  roviText: {
+    flex: 1,
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+    lineHeight: 20,
+    color: colors.text,
+  },
   cardSub: {
     marginTop: spacing.sm,
     fontFamily: fonts.regular,

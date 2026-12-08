@@ -3,6 +3,8 @@ package ro.rovelo.backend.assistant;
 import java.util.List;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -46,4 +48,22 @@ public final class AssistantDtos {
 
     /** source: "wikipedia" (scrisă din articol) sau "ai" (fără sursă, doar ce e locul). */
     public record StoryResponse(String story, String tip, String source) {}
+
+    /** O oprire viitoare pe care Rovi o poate scoate; savesMinutes = cât câștigi dacă o scoți. */
+    public record ReplanStop(
+            @NotBlank @Size(max = 40) String id,
+            @NotBlank @Size(max = 200) String name,
+            @Size(max = 20) String kind,
+            @Min(0) @Max(600) int visitMinutes,
+            @Min(0) @Max(600) int savesMinutes) {}
+
+    /** POST /api/assistant/replan: ești în urmă cu lateMin minute; ce scoatem? */
+    public record ReplanRequest(
+            @Min(1) @Max(600) int lateMin,
+            @NotEmpty @Size(max = 15) List<@NotNull @Valid ReplanStop> stops,
+            @Size(max = 10) List<@NotBlank @Size(max = 40) String> interests,
+            @NotBlank @Pattern(regexp = "[a-z]{2}") String lang) {}
+
+    /** remove: id-urile alese (din cele primite), reason: o propoziție pentru utilizator. */
+    public record ReplanResponse(List<String> remove, String reason) {}
 }
