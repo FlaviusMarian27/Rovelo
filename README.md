@@ -63,11 +63,16 @@ routes, replanning and landmark recognition return mock data from one place
 - `docs/`: use case diagram, Figma exports, app icon
 
 ## Run it
+Everything (database, backend, Expo) starts with one script from the repo root:
 ```bash
-cd mobile
-npm install
-npx expo start --tunnel
+./start.sh            # finds the laptop's IP, opens the firewall for the local network,
+                      # starts PostgreSQL (+ OSRM) in Docker, the Spring Boot backend in the
+                      # background (log: .run/backend.log) and Expo with the QR code
+./stop.sh             # stops Expo, the backend and the containers, closes the firewall ports
 ```
+Needs Docker, Maven, Node and `backend/.env` (copy `backend/.env.example`). A different
+network: `./start.sh 10.14.9.143`.
+
 Scan the QR code with **Expo Go** (Android / iOS). Demo account: `demo@rovelo.app` /
 `rovelo123`, or *Continue as guest*. Far from Timișoara? Start a route and tap
 *Simulate walk*.

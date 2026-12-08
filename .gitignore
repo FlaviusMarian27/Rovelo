@@ -16,3 +16,6 @@ Thumbs.db
 # Build output (Maven)
 target/
 backend/data/
+
+# Scripturile start.sh / stop.sh (pid-uri, loguri)
+.run/
