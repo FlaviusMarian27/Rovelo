@@ -7,7 +7,7 @@ import type { PlaceStory } from '@/types';
 type StoryResponse = {
   story: string;
   tip: string | null;
-  source: 'wikipedia' | 'ai';
+  source: 'wikipedia' | 'osm' | 'ai';
 };
 
 export const canTellStory = (id: string) => id.startsWith('osm:');

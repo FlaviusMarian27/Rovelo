@@ -47,6 +47,10 @@ public class Place {
     @Column(length = 200)
     private String wikipedia;
 
+    /** Câteva etichete OSM utile (an, arhitect, stil, monument, program, adresă…), ca JSON. Vezi PlaceDetails. */
+    @Column(length = 4000)
+    private String details;
+
     protected Place() {}
 
     public String getId() {
@@ -79,5 +83,9 @@ public class Place {
 
     public String getWikipedia() {
         return wikipedia;
+    }
+
+    public String getDetails() {
+        return details;
     }
 }

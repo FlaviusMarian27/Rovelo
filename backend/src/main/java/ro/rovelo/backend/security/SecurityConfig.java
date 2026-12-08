@@ -57,7 +57,7 @@ public class SecurityConfig {
                                 "/api/routes/generate", "/api/routes/walk",
                                 "/api/assistant/chat", "/api/assistant/story",
                                 "/api/assistant/replan", "/api/assistant/recognize").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/explore").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/explore", "/api/explore/place").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));
         return http.build();

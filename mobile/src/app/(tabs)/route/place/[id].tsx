@@ -30,6 +30,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Mascot } from '@/components/assistant/mascot';
+import { PlaceAbout } from '@/components/place/place-about';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { fonts, fontSize, radius, spacing } from '@/constants/theme';
@@ -157,7 +158,9 @@ export default function PlaceScreen() {
                   <Text style={styles.source}>
                     {story.source === 'wikipedia'
                       ? t('place.byRoviWiki')
-                      : t('place.byRoviNoSource')}
+                      : story.source === 'osm'
+                        ? t('place.byRoviOsm')
+                        : t('place.byRoviNoSource')}
                   </Text>
                 </View>
               )}
@@ -188,6 +191,8 @@ export default function PlaceScreen() {
           ) : (
             <Text style={styles.storySoon}>{t('place.storySoon')}</Text>
           )}
+
+          {canTellStory(place.id) && <PlaceAbout id={place.id} kind={place.kind} />}
         </View>
       </ScrollView>
 

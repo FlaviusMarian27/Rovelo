@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.json.JsonMapper;
 
 import ro.rovelo.backend.planner.PlannerDtos.Coord;
 import ro.rovelo.backend.planner.PlannerDtos.PlannedStop;
@@ -31,9 +33,24 @@ public class ExploreController {
     private static final int MAX_RESULTS = 300;
 
     private final PlaceRepository places;
+    private final JsonMapper json = JsonMapper.builder().build();
 
     public ExploreController(PlaceRepository places) {
         this.places = places;
+    }
+
+    /** Un loc, cu descrierea din OSM: { id, name, kind, coord, visitMinutes, details: {start_date, …} }. */
+    public record PlaceInfo(String id, String name, String kind, Coord coord, int visitMinutes,
+            Map<String, String> details) {}
+
+    /** GET /api/explore/place?id=osm:way/123 — „Despre loc” pe ecranul Place story. */
+    @GetMapping("/api/explore/place")
+    public PlaceInfo place(@RequestParam String id) {
+        Place p = places.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Place not found."));
+        PlannedStop s = toDto(p);
+        return new PlaceInfo(s.id(), s.name(), s.kind(), s.coord(), s.visitMinutes(),
+                PlaceDetails.parse(p.getDetails(), json));
     }
 
     @GetMapping("/api/explore")

@@ -22,13 +22,14 @@ import tools.jackson.databind.json.JsonMapper;
 import ro.rovelo.backend.assistant.AssistantDtos.StoryRequest;
 import ro.rovelo.backend.assistant.AssistantDtos.StoryResponse;
 import ro.rovelo.backend.planner.Place;
+import ro.rovelo.backend.planner.PlaceDetails;
 import ro.rovelo.backend.planner.PlaceRepository;
 
 /**
  * Povestea unui loc (ecranul Place story). Ca să nu inventeze, Rovi primește întâi faptele:
  * introducerea articolului de Wikipedia al locului (din etichetele OSM wikipedia / wikidata),
- * de preferat în limba utilizatorului. Fără articol, scrie doar ce fel de loc e și ce să observi,
- * fără ani, nume sau istorie.
+ * de preferat în limba utilizatorului, și etichetele OSM ale locului (an, arhitect, stil…).
+ * Fără nimic din ele, scrie doar ce fel de loc e și ce să observi, fără ani, nume sau istorie.
  * Poveștile stau în memorie (id + limbă), ca a doua deschidere să nu mai coste nimic.
  */
 @Service
@@ -72,10 +73,13 @@ public class StoryService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Place not found."));
 
         String facts = wikipediaIntro(place, req.lang());
+        Map<String, String> details = PlaceDetails.parse(place.getDetails(), json);
+        boolean hasFacts = facts != null || !details.isEmpty();
         Map<String, Object> msg = ai.complete(List.of(
-                Map.of("role", "system", "content", prompt(req, facts != null)),
-                Map.of("role", "user", "content", describe(place, req, facts))), List.of());
-        StoryResponse story = parse(msg.get("content"), facts != null ? "wikipedia" : "ai");
+                Map.of("role", "system", "content", prompt(req, hasFacts)),
+                Map.of("role", "user", "content", describe(place, req, facts, details))), List.of());
+        String source = facts != null ? "wikipedia" : !details.isEmpty() ? "osm" : "ai";
+        StoryResponse story = parse(msg.get("content"), source);
         if (story.story().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "The assistant is unavailable right now.");
         }
@@ -94,8 +98,8 @@ public class StoryService {
         String language = LANGUAGES.getOrDefault(req.lang(), "English");
         String rules = hasFacts
                 ? """
-                  Use ONLY facts from the SOURCE text. Do not add dates, names, numbers or events
-                  that are not in it. Pick the most interesting facts, not all of them."""
+                  Use ONLY facts from the SOURCE text and the DETAILS list. Do not add dates, names,
+                  numbers or events that are not there. Pick the most interesting facts, not all."""
                 : """
                   There is no source about this place. Do NOT state any dates, names, history or
                   claims you cannot know. Write only 2 sentences about what kind of place it is and
@@ -112,11 +116,15 @@ public class StoryService {
                """.formatted(language, rules.strip());
     }
 
-    private static String describe(Place place, StoryRequest req, String facts) {
+    private static String describe(Place place, StoryRequest req, String facts, Map<String, String> details) {
         StringBuilder sb = new StringBuilder()
                 .append("PLACE: ").append(place.getName())
                 .append("\nTYPE: ").append(place.getKind());
         if (req.city() != null && !req.city().isBlank()) sb.append("\nCITY: ").append(req.city());
+        if (!details.isEmpty()) {
+            sb.append("\n\nDETAILS (OpenStreetMap tags):");
+            details.forEach((k, v) -> sb.append("\n- ").append(k).append(": ").append(v));
+        }
         if (facts != null) sb.append("\n\nSOURCE (Wikipedia):\n").append(facts);
         return sb.toString();
     }

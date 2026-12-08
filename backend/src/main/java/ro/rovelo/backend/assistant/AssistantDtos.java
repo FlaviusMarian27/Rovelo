@@ -46,7 +46,7 @@ public final class AssistantDtos {
             @NotBlank @Pattern(regexp = "[a-z]{2}") String lang,
             @Size(max = 80) String city) {}
 
-    /** source: "wikipedia" (scrisă din articol) sau "ai" (fără sursă, doar ce e locul). */
+    /** source: "wikipedia" (din articol), "osm" (din etichetele OSM) sau "ai" (fără surse, doar ce e locul). */
     public record StoryResponse(String story, String tip, String source) {}
 
     /** O oprire viitoare pe care Rovi o poate scoate; savesMinutes = cât câștigi dacă o scoți. */
